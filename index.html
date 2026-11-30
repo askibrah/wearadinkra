@@ -1825,6 +1825,16 @@
         </div>
     </div>
 
+    <!-- App store coming soon -->
+    <div id="app-soon-modal" class="fixed inset-0 bg-black/70 z-[90] hidden items-center justify-center p-4" onclick="if(event.target.id==='app-soon-modal') closeAppSoon()">
+        <div class="bg-white w-full max-w-sm p-7 text-center shadow-2xl">
+            <i class="fa-solid fa-mobile-screen-button text-4xl text-brand-sea mb-4"></i>
+            <h2 class="font-serif text-xl text-brand-dark mb-2">Coming soon</h2>
+            <p class="text-sm text-gray-600">The Wear Adinkra app will be on the store soon. <span id="app-soon-store" class="font-medium text-brand-dark"></span>Thanks for your interest.</p>
+            <button onclick="closeAppSoon()" class="mt-6 bg-brand-dark text-white px-6 py-3 text-xs uppercase tracking-widest hover:bg-brand-sea">Got it</button>
+        </div>
+    </div>
+
     <!-- Add to cart options modal -->
     <div id="add-to-cart-modal" class="fixed inset-0 bg-black/70 z-[85] hidden items-center justify-center p-3 sm:p-6" onclick="if(event.target.id==='add-to-cart-modal') closeAddToCartModal()">
         <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
@@ -1970,17 +1980,9 @@
                         wearadinkra is a Ghanaian fashion brand dedicated to preserving, celebrating, and promoting Ghana’s rich cultural heritage through the timeless beauty and wisdom of Adinkra symbols.
                     </p>
                     <a href="#" onclick="showPage('story')" class="inline-block bg-white text-brand-dark text-xs font-medium uppercase tracking-widest px-5 py-2.5 hover:bg-brand-sea hover:text-white transition-colors">Read more</a>
-                    <div class="mt-8">
-                        <p class="text-[10px] uppercase tracking-[0.25em] text-white/60 mb-3">Follow us</p>
-                        <div class="inline-flex flex-wrap items-center gap-2 p-2">
-                            <a href="https://www.facebook.com/share/14wX9ASbi2u/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-facebook-f text-sm"></i></a>
-                            <a href="https://www.instagram.com/wearadinkra_gh" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-instagram text-sm"></i></a>
-                            <a href="https://www.tiktok.com/@wearadinkra?_r=1&amp;_t=ZS-94w15EBCh4K" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-tiktok text-sm"></i></a>
-                            <a href="https://youtube.com/@wearadinkragh?si=VwhSe1aERZNc99CX" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-youtube text-sm"></i></a>
-                            <a href="https://wa.me/message/OJBNLDD44NORD1" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-whatsapp text-sm"></i></a>
-                            <a href="https://pin.it/1bs4kMH7i" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-pinterest-p text-sm"></i></a>
-                            <a href="#" aria-label="X" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-x-twitter text-sm"></i></a>
-                        </div>
+                    <div class="flex flex-wrap items-center gap-2 mt-4">
+                        <button type="button" onclick="openAppSoon('App Store')" aria-label="Download on the App Store"><img src="assets/svg/app-store-badge.svg" alt="Download on the App Store" class="h-10 w-auto"></button>
+                        <button type="button" onclick="openAppSoon('Google Play')" aria-label="Get it on Google Play"><img src="assets/svg/play-store-badge.svg" alt="Get it on Google Play" class="h-10 w-auto"></button>
                     </div>
                 </div>
                 <div>
@@ -2027,6 +2029,18 @@
                             Area 3, Near Coronation Park Main Gate.<br>Sunyani, Bono Region, Ghana
                         </li>
                     </ul>
+                    <div class="mt-8">
+                        <p class="text-[10px] uppercase tracking-[0.25em] text-white/60 mb-3">Follow us</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="https://www.facebook.com/share/14wX9ASbi2u/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-facebook-f text-sm"></i></a>
+                            <a href="https://www.instagram.com/wearadinkra_gh" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-instagram text-sm"></i></a>
+                            <a href="https://www.tiktok.com/@wearadinkra?_r=1&amp;_t=ZS-94w15EBCh4K" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-tiktok text-sm"></i></a>
+                            <a href="https://youtube.com/@wearadinkragh?si=VwhSe1aERZNc99CX" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-youtube text-sm"></i></a>
+                            <a href="https://wa.me/message/OJBNLDD44NORD1" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                            <a href="https://pin.it/1bs4kMH7i" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-pinterest-p text-sm"></i></a>
+                            <a href="#" aria-label="X" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-x-twitter text-sm"></i></a>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="border-t border-white pt-8 text-center text-xs">
@@ -3760,7 +3774,7 @@
             const el = document.getElementById('dash-stats');
             if (el) el.innerHTML = stats.map(s => '<div class="bg-white border border-gray-200 p-6"><i class="fa-solid ' + s.icon + ' text-brand-sea text-xl mb-3"></i><p class="text-3xl font-bold text-brand-dark">' + s.value + '</p><p class="text-xs uppercase tracking-wider text-gray-500 mt-1">' + s.label + '</p></div>').join('');
         }
-        const STATUS_LABELS={processing:'Processing',shipped:'Shipped',in_transit:'In transit',delivered:'Delivered'};
+        const STATUS_LABELS={processing:'Processing',shipped:'Shipped',in_transit:'In transit',delivered:'Delivered',completed:'Completed'};
         function syncOrderStatus(orderId, box){
             fetch('api/orders.php?action=status&order_id='+encodeURIComponent(orderId)).then(r=>r.json()).then(j=>{
                 if(!j.ok||!j.status)return;
@@ -4738,6 +4752,16 @@
         }
 
         // --- SIZE GUIDE MODAL ---
+        function openAppSoon(store) {
+            const el = document.getElementById('app-soon-store');
+            if (el) el.textContent = store ? '(' + store + ') ' : '';
+            const m = document.getElementById('app-soon-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+        function closeAppSoon() {
+            const m = document.getElementById('app-soon-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
         async function subscribeNewsletter(e) {
             if (e && e.preventDefault) e.preventDefault();
             const input = document.getElementById('newsletter-email');
@@ -4842,9 +4866,34 @@
             }catch(e){}
             if(spin){spin.classList.add('hidden');spin.classList.remove('flex');}
             result.classList.remove('hidden');
+            let extra = '';
+            if (status === 'delivered' || status === 'completed') {
+                extra = '<div class="flex flex-wrap gap-2 mt-4">'
+                    + (status === 'completed' ? '' : '<button onclick="completeMyOrder(\'' + id + '\')" class="bg-brand-dark text-white px-5 py-2.5 text-xs uppercase tracking-widest hover:bg-brand-sea">Mark as completed</button>')
+                    + '<button onclick="openTrackReview(\'' + id + '\')" class="plain-btn border border-brand-dark text-brand-dark px-5 py-2.5 text-xs uppercase tracking-widest hover:bg-brand-dark hover:text-white">Leave a review</button>'
+                    + '</div><div id="track-review-box"></div>';
+            }
             result.innerHTML = '<p class="font-medium text-brand-dark mb-1">Order ' + id + '</p>' +
                 '<p>Status: ' + (STATUS_LABELS[status]||'Processing') + '</p>' +
-                '<p class="mt-1 text-gray-500">We will notify you as your Adinkra order moves through each stage.</p>';
+                '<p class="mt-1 text-gray-500">We will notify you as your Adinkra order moves through each stage.</p>' + extra;
+        }
+        async function completeMyOrder(id) {
+            try {
+                const csrf = await waFetchCsrf();
+                const res = await fetch('api/orders.php', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'customer_complete', csrf_token: csrf, order_id: id })
+                }).then(r => r.json());
+                alert(res.message || 'Could not update the order.');
+                trackOrder();
+            } catch (e) { alert('Could not update the order. Please try again.'); }
+        }
+        function openTrackReview(id) {
+            const box = document.getElementById('track-review-box');
+            if (!box) return;
+            if (box.innerHTML) { box.innerHTML = ''; return; }
+            box.innerHTML = reviewFormHtml(id);
+            setupReviewUpload(id);
         }
 
         // --- MOBILE HERO PANELS (auto + swipe) ---

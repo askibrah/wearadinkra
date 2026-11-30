@@ -469,7 +469,9 @@ switch ($action) {
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL)) wa_email_order($email, $name, $orderId, $total, $method, $items);
         if ($phone !== '') {
-            wa_send_sms(wa_normalise_phone($phone), 'Wear Adinkra: order ' . $orderId . ' confirmed. Total GH₵ ' . number_format($total, 2) . '. Thank you!');
+            $brief = $items;
+            if (strlen($brief) > 120) $brief = substr($brief, 0, 117) . '...';
+            wa_send_sms($phone, 'Wear Adinkra: order ' . $orderId . ' confirmed. Total GH₵ ' . number_format($total, 2) . ' via ' . strtoupper($method) . '. ' . $brief . ' Thank you!');
         }
         wa_json(['ok' => true, 'message' => 'Order notification sent.']);
 

@@ -38,6 +38,21 @@ if ($action === 'list' || $method === 'GET') {
     wa_json(['ok' => true, 'orders' => $rows]);
 }
 
+if ($action === 'customer_complete' && $method === 'POST') {
+    if (!wa_valid_csrf($input)) wa_json(['ok' => false, 'message' => 'Invalid security token. Please reload.'], 403);
+    $orderId = trim((string)($input['order_id'] ?? ''));
+    if ($orderId === '') wa_json(['ok' => false, 'message' => 'Missing order.'], 422);
+    $stmt = $pdo->prepare('SELECT status FROM store_orders WHERE order_id = ? LIMIT 1');
+    $stmt->execute([$orderId]);
+    $row = $stmt->fetch();
+    if (!$row) wa_json(['ok' => false, 'message' => 'Order not found.'], 404);
+    if (!in_array($row['status'], ['delivered', 'completed'], true)) wa_json(['ok' => false, 'message' => 'This order can only be completed once delivered.'], 422);
+    $stmt = $pdo->prepare('UPDATE store_orders SET status = "completed", is_new = 0 WHERE order_id = ?');
+    $stmt->execute([$orderId]);
+    wa_log('api/storage/orders.log', date('c') . " customer_completed order={$orderId}" . PHP_EOL);
+    wa_json(['ok' => true, 'message' => 'Order marked as completed.', 'status' => 'completed']);
+}
+
 if ($action === 'add' && !wa_valid_csrf($input)) wa_json(['ok' => false, 'message' => 'Invalid security token.'], 403);
 if ($action === 'status' && $method === 'POST') {
     if (empty($_SESSION['admin_id'])) wa_json(['ok' => false, 'message' => 'Admin sign-in required.'], 401);
@@ -47,7 +62,7 @@ if ($action === 'status' && $method === 'POST') {
     if (!in_array($status, ['processing', 'shipped', 'in_transit', 'delivered', 'completed'], true)) $status = 'processing';
 
     // Remember the previous row so we can notify the customer only on a real change.
-    $beforeStmt = $pdo->prepare('SELECT status, customer, email FROM store_orders WHERE order_id = ? LIMIT 1');
+    $beforeStmt = $pdo->prepare('SELECT status, customer, email, phone FROM store_orders WHERE order_id = ? LIMIT 1');
     $beforeStmt->execute([$orderId]);
     $before = $beforeStmt->fetch();
 
@@ -60,6 +75,13 @@ if ($action === 'status' && $method === 'POST') {
         $customerEmail = strtolower(trim((string)$before['email']));
         if (filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
             wa_email_order_status($customerEmail, (string)($before['customer'] ?: 'Valued Customer'), $orderId, $status);
+        }
+        // Only the shipped update is sent by SMS; all other changes stay in email.
+        if ($status === 'shipped') {
+            $customerPhone = trim((string)($before['phone'] ?? ''));
+            if ($customerPhone !== '' && !str_starts_with($customerPhone, '+000')) {
+                wa_send_sms($customerPhone, 'Wear Adinkra: order ' . $orderId . ' has been shipped. It is on its way to you. Thank you!');
+            }
         }
     }
     if ($affected === 0) {
@@ -129,7 +151,8 @@ try {
         if ($parts) $itemList = implode(', ', $parts);
     }
     $admins = $pdo->query("SELECT email, phone, name FROM admins WHERE status = 'active'")->fetchAll();
-    $smsMsg = 'Wear Adinkra: New order ' . $orderId . ' from ' . $customer . '. Total GH₵ ' . number_format($total, 2) . '. ' . strtoupper($methodName) . '.';
+    $briefItems = strlen($itemList) > 110 ? substr($itemList, 0, 107) . '...' : $itemList;
+    $smsMsg = 'Wear Adinkra: New order ' . $orderId . ' from ' . $customer . '. Total GH₵ ' . number_format($total, 2) . '. ' . strtoupper($methodName) . '. Items: ' . $briefItems;
     foreach ($admins as $a) {
         $adminEmail = trim((string)($a['email'] ?? ''));
         $adminPhone = trim((string)($a['phone'] ?? ''));
