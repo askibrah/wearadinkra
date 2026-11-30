@@ -853,8 +853,10 @@
             </form>
             <p id="auth-msg" class="text-sm text-center mt-4 text-red-600"></p>
             <div id="otp-panel" class="hidden mt-6 border-t border-gray-200 pt-6 space-y-3">
-                <p class="text-sm font-medium text-brand-dark">Verify your account</p>
-                <p class="text-xs text-gray-500">Enter the code from your email, or open the activation link — either one activates your account.</p>
+                <div id="otp-intro">
+                    <p class="text-sm font-medium text-brand-dark">Verify your account</p>
+                    <p class="text-xs text-gray-500">Enter the code from your email, or open the activation link — either one activates your account.</p>
+                </div>
                 <input type="text" id="otp-code" placeholder="Verification code" class="w-full border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea tracking-widest">
                 <button id="otp-verify-btn" onclick="verifyOtp()" class="w-full bg-brand-sea text-white font-medium tracking-widest uppercase py-3 rounded hover:bg-brand-dark transition-colors">Verify &amp; Activate</button>
                 <p id="otp-countdown" class="text-xs text-center text-gray-500"></p>
@@ -3631,9 +3633,10 @@
         function resetOtpPanel() {
             pendingVerifyEmail = '';
             const loginRow = document.getElementById('otp-login-row'); if (loginRow) loginRow.classList.add('hidden');
+            const intro = document.getElementById('otp-intro'); if (intro) intro.classList.remove('hidden');
             const verify = document.getElementById('otp-verify-btn'); if (verify) verify.classList.remove('hidden');
             const resend = document.getElementById('otp-resend-btn'); if (resend) resend.classList.remove('hidden');
-            const code = document.getElementById('otp-code'); if (code) code.value = '';
+            const code = document.getElementById('otp-code'); if (code) { code.value = ''; code.classList.remove('hidden'); }
         }
         function showActivatedState() {
             if (otpCountdownTimer) { clearInterval(otpCountdownTimer); otpCountdownTimer = null; }
@@ -3641,6 +3644,8 @@
             const msg = document.getElementById('otp-msg');
             if (msg) { msg.textContent = 'Account activated. You can now log in.'; msg.className = 'text-xs text-center text-green-700'; }
             const loginRow = document.getElementById('otp-login-row'); if (loginRow) loginRow.classList.remove('hidden');
+            const intro = document.getElementById('otp-intro'); if (intro) intro.classList.add('hidden');
+            const code = document.getElementById('otp-code'); if (code) code.classList.add('hidden');
             const verify = document.getElementById('otp-verify-btn'); if (verify) verify.classList.add('hidden');
             const resend = document.getElementById('otp-resend-btn'); if (resend) resend.classList.add('hidden');
         }

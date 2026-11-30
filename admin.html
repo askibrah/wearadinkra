@@ -728,7 +728,7 @@ function startTopProductsRotation(){
         }catch(e){adminToast('Could not delete order.');}
     }
 function render(){
-    renderPromos(); const orders=JSON.parse(localStorage.getItem('wa_orders')||'[]');
+    renderPromos(); const orders=JSON.parse(localStorage.getItem('wa_orders')||'[]').sort((a,b)=>new Date(b.date||b.created_at||0)-new Date(a.date||a.created_at||0));
     const reviews=JSON.parse(localStorage.getItem('wa_reviews')||'[]');
     const customerMap={};
     orders.forEach(o=>{const c=o.customer||{};if(c.email)customerMap[c.email]={name:c.name||'—',email:c.email,phone:c.phone||'—',orders:(customerMap[c.email]?customerMap[c.email].orders:0)+1};});
