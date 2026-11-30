@@ -30,7 +30,12 @@
         .admin-dark .text-gray-500 { color:#9ca3af !important; }
         aside.collapsed { width:4.5rem !important; }
         aside.collapsed .side-label { display:none !important; }
-        aside.collapsed .nav-item { justify-content:center; padding-left:0; padding-right:0; }
+        aside.collapsed .nav-item { justify-content:center; padding-left:0; padding-right:0; gap:0 !important; }
+        aside.collapsed .nav-item i.fa-chevron-down { display:none !important; }
+        aside.collapsed #orders-submenu, aside.collapsed #orders-submenu-mobile { display:none !important; }
+        aside.collapsed .nav-item > i:first-child { width:20px; text-align:center; }
+        aside.collapsed button i.mr-2 { margin-right:0 !important; }
+        aside.collapsed button i { flex-shrink:0; }
         #admin-sidebar > div:first-child { position: relative; }
         #admin-sidebar > div:first-child > button { position:absolute; right:-14px; top:50%; transform:translateY(-50%); z-index:70; box-shadow:0 4px 14px rgba(11,19,43,0.35); }
         /* Notifications dropdown attached to the sticky navbar bell */
