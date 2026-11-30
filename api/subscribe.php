@@ -3,11 +3,16 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mailer.php';
 
-$pdo->exec('CREATE TABLE IF NOT EXISTS newsletter_subscribers (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    email VARCHAR(190) NOT NULL UNIQUE,
-    created_at DATETIME NULL
-) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
+/* Every registered account is part of the mailing list. Keep that in sync
+   whenever this endpoint is used, so older accounts are included too. */
+function wa_sync_subscribers(PDO $pdo): void
+{
+    try {
+        $pdo->exec('INSERT IGNORE INTO newsletter_subscribers (email, created_at) SELECT email, NOW() FROM users WHERE email <> ""');
+    } catch (PDOException $e) { /* ignore */ }
+}
+
+wa_sync_subscribers($pdo);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $input = wa_input();
@@ -15,8 +20,9 @@ $action = isset($input['action']) ? (string)$input['action'] : ($_GET['action'] 
 
 if ($method === 'GET' || $action === 'list') {
     if (empty($_SESSION['admin_id'])) wa_json(['ok' => false, 'message' => 'Admin sign-in required.'], 401);
+    wa_sync_subscribers($pdo);
     $rows = $pdo->query('SELECT id, email, created_at FROM newsletter_subscribers ORDER BY id DESC')->fetchAll();
-    wa_json(['ok' => true, 'subscribers' => $rows]);
+    wa_json(['ok' => true, 'subscribers' => $rows, 'total' => count($rows)]);
 }
 
 if ($method !== 'POST') wa_json(['ok' => false, 'message' => 'Method not allowed.'], 405);
@@ -26,26 +32,43 @@ if ($action === 'subscribe') {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) wa_json(['ok' => false, 'message' => 'Please enter a valid email address.'], 422);
     $check = $pdo->prepare('SELECT id FROM newsletter_subscribers WHERE email = ? LIMIT 1');
     $check->execute([$email]);
-    if ($check->fetch()) wa_json(['ok' => false, 'already' => true, 'message' => 'You have already joined our newsletter.']);
-    $stmt = $pdo->prepare('INSERT INTO newsletter_subscribers (email, created_at) VALUES (?, NOW())');
+    if ($check->fetch()) wa_json(['ok' => false, 'already' => true, 'message' => 'You are already subscribed.']);
+    $stmt = $pdo->prepare('INSERT IGNORE INTO newsletter_subscribers (email, created_at) VALUES (?, NOW())');
     $stmt->execute([$email]);
-    wa_json(['ok' => true, 'message' => 'Thank you for subscribing to our newsletter.']);
+    wa_json(['ok' => true, 'message' => 'Email subscribed successfully.']);
 }
 
 if (empty($_SESSION['admin_id'])) wa_json(['ok' => false, 'message' => 'Admin sign-in required.'], 401);
 if (!wa_valid_csrf($input)) wa_json(['ok' => false, 'message' => 'Invalid security token. Please reload.'], 403);
 
-if ($action !== 'send') wa_json(['ok' => false, 'message' => 'Unknown action.'], 400);
+if ($action !== 'send' && $action !== 'send_sms') wa_json(['ok' => false, 'message' => 'Unknown action.'], 400);
+
+wa_sync_subscribers($pdo);
+
+if ($action === 'send_sms') {
+    $message = trim((string)($input['message'] ?? ''));
+    if ($message === '') wa_json(['ok' => false, 'message' => 'Message is required.'], 422);
+    $stmt = $pdo->query('SELECT DISTINCT phone FROM users WHERE phone IS NOT NULL AND phone <> "" AND phone NOT LIKE "+000%"');
+    $phones = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    $sent = 0; $failed = 0;
+    foreach ($phones as $phone) {
+        $res = wa_send_sms((string)$phone, $message);
+        if (!empty($res['ok'])) $sent++; else $failed++;
+    }
+    wa_json(['ok' => true, 'message' => "SMS sent to {$sent} user(s)." . ($failed ? " {$failed} failed." : ''), 'sent' => $sent, 'failed' => $failed, 'total' => count($phones)]);
+}
 
 $subject = trim((string)($input['subject'] ?? ''));
 $message = trim((string)($input['message'] ?? ''));
 if ($subject === '' || $message === '') wa_json(['ok' => false, 'message' => 'Subject and message are required.'], 422);
 
 $rows = $pdo->query('SELECT email FROM newsletter_subscribers ORDER BY id ASC')->fetchAll();
-$sent = 0;
-$failed = 0;
+if (!$rows) wa_json(['ok' => true, 'sent' => 0, 'total' => 0, 'message' => 'No subscribers yet. Registering customers and footer sign-ups are added automatically.']);
+
+$sent = 0; $failed = 0;
 foreach ($rows as $row) {
     $ok = wa_email_newsletter((string)$row['email'], $subject, $message);
     if ($ok) $sent++; else $failed++;
+    if (!$ok) wa_log('api/storage/mail.log', date('c') . ' !! NEWSLETTER FAILED -> ' . (string)$row['email'] . PHP_EOL);
 }
-wa_json(['ok' => true, 'message' => "Newsletter sent to {$sent} subscriber(s)." . ($failed ? " {$failed} failed." : ''), 'sent' => $sent, 'failed' => $failed, 'total' => count($rows)]);
+wa_json(['ok' => true, 'sent' => $sent, 'failed' => $failed, 'total' => count($rows), 'message' => "Newsletter sent to {$sent} of " . count($rows) . " subscriber(s)." . ($failed ? " {$failed} failed — check api/storage/mail.log." : '')]);

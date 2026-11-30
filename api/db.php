@@ -77,6 +77,12 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS reviews (
     KEY idx_reviews_product (product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
 
+$pdo->exec('CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(190) NOT NULL UNIQUE,
+    created_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
+
 $pdo->exec('CREATE TABLE IF NOT EXISTS login_attempts (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     identifier VARCHAR(255) NOT NULL,

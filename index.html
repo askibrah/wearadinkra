@@ -3442,6 +3442,12 @@
             else localStorage.removeItem('wa_user');
             if (user) mergeGuestDataIntoAccount();
             updateUserUI();
+            const ni = document.getElementById('newsletter-email');
+            const nm = document.getElementById('newsletter-msg');
+            if (user && user.email) {
+                if (ni && !ni.value) ni.value = user.email;
+                if (nm) { nm.textContent = 'You are already subscribed.'; nm.className = 'text-[11px] mt-2 text-orange-300'; }
+            }
         }
         /* Orders and wishlist are private to the signed-in account. Guests keep
            their own bucket, which is merged into the account the first time they log in. */
@@ -4743,8 +4749,7 @@
                     body: JSON.stringify({ action: 'subscribe', email })
                 }).then(x => x.json());
                 if (msg) { msg.textContent = res.message || ''; msg.className = 'text-[11px] mt-2 ' + (res.ok ? 'text-green-300' : 'text-orange-300'); }
-                if (res.already) alert(res.message);
-                if (res.ok && input) input.value = '';
+                if (res.ok && input) { input.value = ''; playSuccessSound?.(); }
             } catch (err) { if (msg) { msg.textContent = 'Could not subscribe. Please try again.'; msg.className = 'text-[11px] mt-2 text-orange-300'; } }
         }
         function openDeliveryInfo() {
