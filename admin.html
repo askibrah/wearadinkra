@@ -422,6 +422,19 @@
     </div>
 </div>
 
+<!-- Generic confirm dialog -->
+<div id="app-confirm-modal" class="hidden fixed inset-0 bg-black/60 z-[99] items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm p-7 text-center shadow-2xl">
+        <i class="fa-solid fa-circle-question text-4xl text-brand-sea mb-4"></i>
+        <h2 class="font-bold text-lg text-brand-dark mb-2">Please confirm</h2>
+        <p id="app-confirm-message" class="text-sm text-gray-600 mb-6"></p>
+        <div class="flex gap-3">
+            <button type="button" onclick="closeAppConfirm()" class="flex-1 border border-gray-300 px-4 py-3 text-xs uppercase tracking-widest hover:bg-gray-50">Cancel</button>
+            <button type="button" onclick="confirmAppAction()" class="flex-1 bg-red-600 text-white px-4 py-3 text-xs uppercase tracking-widest hover:bg-red-700">Delete</button>
+        </div>
+    </div>
+</div>
+
 <!-- Delete order confirmation -->
 <div id="delete-order-modal" class="hidden fixed inset-0 bg-black/60 z-[95] items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm p-7 text-center">
@@ -660,6 +673,23 @@ function startTopProductsRotation(){
     if(topProductsList.length<=5)return;
     topProductsTimer=setInterval(()=>{topProductsPage++;renderTopProductsPage();},30000);
 }
+    let pendingConfirmAction = null;
+    function askConfirm(message, action) {
+        pendingConfirmAction = action;
+        document.getElementById('app-confirm-message').textContent = message;
+        const m = document.getElementById('app-confirm-modal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAppConfirm() {
+        pendingConfirmAction = null;
+        const m = document.getElementById('app-confirm-modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function confirmAppAction() {
+        const action = pendingConfirmAction;
+        closeAppConfirm();
+        if (action) action();
+    }
     let pendingDeleteOrder = '';
     function askDeleteOrder(id) {
         pendingDeleteOrder = id;
@@ -1469,10 +1499,11 @@ function editSymbol(id) {
     symMessage('Editing ' + s.name + '. Change the fields and click Update symbol.', true);
 }
 async function deleteSymbol(id) {
-    if (!confirm('Delete this Adinkra symbol?')) return;
-    const res = await symbolApi('delete', { id });
-    adminToast(res.message || (res.ok ? 'Deleted.' : 'Could not delete.'));
-    if (res.ok) { if (symbolEditId === id) resetSymbolForm(); await renderSymbols(); }
+    askConfirm('Delete this Adinkra symbol?', async () => {
+        const res = await symbolApi('delete', { id });
+        adminToast(res.message || (res.ok ? 'Deleted.' : 'Could not delete.'));
+        if (res.ok) { if (symbolEditId === id) resetSymbolForm(); await renderSymbols(); }
+    });
 }
 async function renderSymbols() {
     const box = document.getElementById('symbols-list');

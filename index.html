@@ -1825,6 +1825,16 @@
         </div>
     </div>
 
+    <!-- Reusable app alert (replaces browser alert) -->
+    <div id="app-alert-modal" class="fixed inset-0 bg-black/70 z-[99] hidden items-center justify-center p-4" onclick="if(event.target.id==='app-alert-modal') closeAppAlert()">
+        <div class="bg-white w-full max-w-sm p-7 text-center shadow-2xl">
+            <div id="app-alert-icon" class="mb-4"></div>
+            <h2 id="app-alert-title" class="font-serif text-xl text-brand-dark mb-2">Notice</h2>
+            <p id="app-alert-message" class="text-sm text-gray-600 leading-relaxed"></p>
+            <button onclick="closeAppAlert()" class="mt-6 bg-brand-dark text-white px-6 py-3 text-xs uppercase tracking-widest hover:bg-brand-sea">OK</button>
+        </div>
+    </div>
+
     <!-- App store coming soon -->
     <div id="app-soon-modal" class="fixed inset-0 bg-black/70 z-[90] hidden items-center justify-center p-4" onclick="if(event.target.id==='app-soon-modal') closeAppSoon()">
         <div class="bg-white w-full max-w-sm p-7 text-center shadow-2xl">
@@ -2399,7 +2409,7 @@
 
         // --- PAGE ROUTING LOGIC ---
         function showPage(pageId, scrollTargetId) {
-            if (pageId === 'checkout' && !cart.length) { alert('Your cart is empty. Add a piece before checking out.'); showPage('shop'); return; }
+            if (pageId === 'checkout' && !cart.length) { showAppAlert('Your cart is empty. Add a piece before checking out.'); showPage('shop'); return; }
             const similarSec = document.getElementById('similar-section');
             if (similarSec) similarSec.classList.add('hidden');
             document.querySelectorAll('.page-section').forEach(section => {
@@ -2514,16 +2524,16 @@
         async function placeOrder() {
             const checked = document.querySelector('input[name="payment"]:checked');
             const method = checked ? checked.value : 'paystack';
-            if (!cart.length) { alert('Your cart is empty.'); return; }
+            if (!cart.length) { showAppAlert('Your cart is empty.'); return; }
             const fieldVal = id => (document.getElementById(id)?.value || '').trim();
             const requiredFields = [['co-first', 'first name'], ['co-last', 'last name'], ['co-email', 'email address'], ['co-address', 'delivery address'], ['co-city', 'city'], ['co-phone', 'phone number']];
             for (const [id, label] of requiredFields) {
-                if (!fieldVal(id)) { alert('Please fill in your ' + label + ' before placing the order.'); document.getElementById(id)?.focus(); return; }
+                if (!fieldVal(id)) { showAppAlert('Please fill in your ' + label + ' before placing the order.'); document.getElementById(id)?.focus(); return; }
             }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fieldVal('co-email'))) { alert('Please enter a valid email address.'); document.getElementById('co-email')?.focus(); return; }
-            if (fieldVal('co-phone').replace(/\D/g, '').length < 7) { alert('Please enter a valid phone number.'); document.getElementById('co-phone')?.focus(); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fieldVal('co-email'))) { showAppAlert('Please enter a valid email address.'); document.getElementById('co-email')?.focus(); return; }
+            if (fieldVal('co-phone').replace(/\D/g, '').length < 7) { showAppAlert('Please enter a valid phone number.'); document.getElementById('co-phone')?.focus(); return; }
             const missingKid = cart.find(i => /kid|child|baby|children/i.test(String(i.category||'')) && (!(i.kidAge||'').trim() || !(i.kidSex||'').trim()));
-            if (missingKid) { alert('Please provide child age and gender for kids items before checkout.'); openProduct(missingKid.id); return; }
+            if (missingKid) { showAppAlert('Please provide child age and gender for kids items before checkout.'); openProduct(missingKid.id); return; }
             const totals = orderTotals();
             const total = totals.total;
             const orderId = 'WA-' + Math.floor(10000 + Math.random() * 90000);
@@ -2554,8 +2564,8 @@
                         body: JSON.stringify({ action: 'initialize', email: customer.email, name: customer.name, amount: total, reference: orderId })
                     }).then(x => x.json());
                     if (r.ok && r.authorization_url) { window.location.href = r.authorization_url; return; }
-                    alert(r.message || 'Could not start Paystack payment.');
-                } catch (e) { alert('Payment service is unavailable. Please try again.'); }
+                    showAppAlert(r.message || 'Could not start Paystack payment.');
+                } catch (e) { showAppAlert('Payment service is unavailable. Please try again.'); }
                 setBusy(false);
                 return;
             }
@@ -3896,7 +3906,7 @@
             const rating = parseInt(document.getElementById('review-rating-' + orderId).value) || 5;
             const text = document.getElementById('review-text-' + orderId).value.trim();
             const order = (JSON.parse(getStored('wa_orders') || '[]')).find(o => o.id === orderId);
-            if (!order || !text) { alert('Please write a short review.'); return; }
+            if (!order || !text) { showAppAlert('Please write a short review.'); return; }
             const productId = (order.items && order.items[0]) ? order.items[0].id : 0;
             let user = null;
             try { user = JSON.parse(localStorage.getItem('wa_user') || 'null'); } catch (e) { user = null; }
@@ -3918,6 +3928,17 @@
                 done.classList.remove('hidden');
                 done.textContent = result.ok ? 'Thank you! Your review has been submitted.' : 'Thank you! Your review was saved on this device.';
             }
+            // Clear the form and show the submitted review in its place.
+            const formEl = document.getElementById('review-form-' + orderId);
+            if (formEl) {
+                const photos = (review.images || []).map(src => '<img src="' + src + '" class="w-16 h-16 object-cover border border-gray-200">').join('');
+                formEl.innerHTML = '<div class="mt-4 border-t border-gray-200 pt-4"><p class="font-semibold text-brand-dark">Your review</p>'
+                    + '<div class="text-yellow-400 text-lg mt-1">' + '★'.repeat(rating) + '<span class="text-gray-300">' + '★'.repeat(5 - rating) + '</span></div>'
+                    + '<p class="text-sm text-gray-600 mt-2">' + escapeHtml(text) + '</p>'
+                    + (photos ? '<div class="flex flex-wrap gap-2 mt-3">' + photos + '</div>' : '')
+                    + '<p class="text-[10px] text-gray-400 mt-2">' + escapeHtml(review.date) + '</p></div>';
+            }
+            showAppAlert('Thank you! Your review has been submitted.', { title: 'Review submitted', success: true, autoMs: 4000 });
             if (typeof renderReviews === 'function' && document.getElementById('page-product').classList.contains('active')) renderReviews(products.find(p => p.id === productId));
         }
 
@@ -4752,6 +4773,30 @@
         }
 
         // --- SIZE GUIDE MODAL ---
+        let appAlertTimer = null;
+        function showAppAlert(message, opts = {}) {
+            const modal = document.getElementById('app-alert-modal');
+            if (!modal) return;
+            const icon = document.getElementById('app-alert-icon');
+            const title = document.getElementById('app-alert-title');
+            const text = document.getElementById('app-alert-message');
+            const success = !!opts.success;
+            if (icon) icon.innerHTML = success
+                ? '<i class="fa-solid fa-circle-check text-5xl text-green-500"></i>'
+                : '<i class="fa-solid fa-circle-info text-5xl text-brand-sea"></i>';
+            if (title) title.textContent = opts.title || (success ? 'Success' : 'Notice');
+            if (text) text.textContent = String(message || '');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            if (appAlertTimer) { clearTimeout(appAlertTimer); appAlertTimer = null; }
+            if (opts.autoMs) appAlertTimer = setTimeout(closeAppAlert, opts.autoMs);
+        }
+        function closeAppAlert() {
+            const modal = document.getElementById('app-alert-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+            if (appAlertTimer) { clearTimeout(appAlertTimer); appAlertTimer = null; }
+        }
+        // Safety net: any remaining alert() call also uses the custom modal.
+        window.alert = function (message) { showAppAlert(String(message)); };
         function openAppSoon(store) {
             const el = document.getElementById('app-soon-store');
             if (el) el.textContent = store ? '(' + store + ') ' : '';
@@ -4884,9 +4929,9 @@
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ action: 'customer_complete', csrf_token: csrf, order_id: id })
                 }).then(r => r.json());
-                alert(res.message || 'Could not update the order.');
+                showAppAlert(res.message || 'Could not update the order.', { title: res.ok ? 'Order updated' : 'Notice', success: !!res.ok, autoMs: 4000 });
                 trackOrder();
-            } catch (e) { alert('Could not update the order. Please try again.'); }
+            } catch (e) { showAppAlert('Could not update the order. Please try again.'); }
         }
         function openTrackReview(id) {
             const box = document.getElementById('track-review-box');
@@ -5062,7 +5107,7 @@
                     } else {
                         // Payment did not complete: keep the cart and the pending order.
                         showPage('checkout');
-                        alert('Payment was not completed. Your items are still in your cart — please try again.');
+                        showAppAlert('Payment was not completed. Your items are still in your cart — please try again.');
                     }
                 } catch (e) { /* keep the cart if verification cannot be reached */ }
                 history.replaceState({}, document.title, location.pathname);
