@@ -9,7 +9,10 @@ require_once __DIR__ . '/config.php';
 function wa_normalise_sms_number(string $phone): string
 {
     $digits = preg_replace('/\D/', '', $phone) ?: '';
-    if (strlen($digits) === 13 && str_starts_with($digits, '233')) $digits = '0' . substr($digits, 3);
+    if (str_starts_with($digits, '233')) {
+        $rest = substr($digits, 3);
+        $digits = str_starts_with($rest, '0') ? $rest : '0' . $rest;
+    }
     if (strlen($digits) === 10 && str_starts_with($digits, '0')) return $digits;
     if (strlen($digits) === 9) return '0' . $digits;
     return '';
@@ -69,10 +72,34 @@ function wa_sms_looks_ok(int $code, string $response): bool
     if ($code >= 400 || $response === '') return false;
     $data = json_decode($response, true);
     if (is_array($data)) {
+        if (array_key_exists('ok', $data) && empty($data['ok'])) return false;
         $status = strtolower((string)($data['status'] ?? $data['message'] ?? ''));
         if (in_array($status, ['error', 'failed', 'fail', 'invalid'], true)) return false;
     }
     return true;
+}
+
+function wa_sms_payload(array $numbers, string $message, string $title): array
+{
+    $sender = defined('SMS_SENDER') && SMS_SENDER !== '' ? SMS_SENDER : 'BGI SMS';
+    $payload = ['title' => $title, 'message' => $message, 'recipients' => array_values($numbers)];
+    // Intek expects a numeric sender_id OR an approved sender name — never a
+    // non-numeric value in sender_id (that returns 422).
+    if (ctype_digit((string)$sender)) $payload['sender_id'] = (int)$sender;
+    else $payload['sender'] = $sender;
+    return $payload;
+}
+
+function wa_sms_send_batch(array $numbers, string $message, string $title): array
+{
+    [$code, $response, $error] = wa_sms_request(wa_sms_payload($numbers, $message, $title));
+    // Some accounts validate local 0XXXXXXXXXX only; retry in 233XXXXXXXXX form.
+    if ($error === '' && str_contains($response, 'No valid recipients')) {
+        $intl = [];
+        foreach ($numbers as $n) $intl[] = '233' . ltrim($n, '0');
+        [$code, $response, $error] = wa_sms_request(wa_sms_payload($intl, $message, $title));
+    }
+    return [$code, $response, $error];
 }
 
 function wa_send_sms(string $phone, string $message, string $title = 'Wear Adinkra'): array
@@ -82,15 +109,7 @@ function wa_send_sms(string $phone, string $message, string $title = 'Wear Adink
         wa_log('api/storage/sms.log', date('c') . " !! SMS SKIPPED (invalid recipient) -> {$phone}" . PHP_EOL);
         return ['ok' => false, 'error' => 'Invalid phone number'];
     }
-    $sender = defined('SMS_SENDER') && SMS_SENDER !== '' ? SMS_SENDER : 'BGI SMS';
-    $payload = [
-        'sender_id' => $sender,
-        'sender' => $sender,
-        'title' => $title,
-        'message' => $message,
-        'recipients' => [$to],
-    ];
-    [$code, $response, $error] = wa_sms_request($payload);
+    [$code, $response, $error] = wa_sms_send_batch([$to], $message, $title);
     $ok = $error === '' && wa_sms_looks_ok($code, $response);
     wa_log('api/storage/sms.log', date('c') . ' -> ' . $to . ' | HTTP ' . $code . ' | ' . ($response ?: $error) . PHP_EOL);
     return ['ok' => $ok, 'http_code' => $code, 'response' => $response, 'error' => $error];
@@ -109,14 +128,7 @@ function wa_send_sms_bulk(array $phones, string $message, string $title = 'Wear 
     $sender = defined('SMS_SENDER') && SMS_SENDER !== '' ? SMS_SENDER : 'BGI SMS';
     $sent = 0; $failed = 0;
     foreach (array_chunk($numbers, 50) as $batch) {
-        $payload = [
-            'sender_id' => $sender,
-            'sender' => $sender,
-            'title' => $title,
-            'message' => $message,
-            'recipients' => $batch,
-        ];
-        [$code, $response, $error] = wa_sms_request($payload);
+        [$code, $response, $error] = wa_sms_send_batch($batch, $message, $title);
         $ok = $error === '' && wa_sms_looks_ok($code, $response);
         wa_log('api/storage/sms.log', date('c') . ' -> BULK ' . count($batch) . ' | HTTP ' . $code . ' | ' . ($response ?: $error) . PHP_EOL);
         if ($ok) $sent += count($batch); else $failed += count($batch);

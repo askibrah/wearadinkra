@@ -4750,7 +4750,7 @@
                     body: JSON.stringify({ action: 'subscribe', email, phone: (document.getElementById('newsletter-phone')?.value || '').trim() })
                 }).then(x => x.json());
                 if (msg) { msg.textContent = res.message || ''; msg.className = 'text-[11px] mt-2 ' + (res.ok ? 'text-green-300' : 'text-orange-300'); }
-                if (res.ok && input) input.value = '';
+                if (res.ok && input) { input.value = ''; try { playTone([659.25, 880]); } catch (e) { /* sound optional */ } }
             } catch (err) { if (msg) { msg.textContent = 'Could not subscribe. Please try again.'; msg.className = 'text-[11px] mt-2 text-orange-300'; } }
         }
         function openDeliveryInfo() {

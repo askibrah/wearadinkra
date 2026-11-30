@@ -53,8 +53,8 @@
         <nav class="flex-1 py-4 text-sm">
             <button onclick="adminTab('overview',this)" class="nav-item active w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-gauge-high w-5"></i> <span class="side-label">Overview</span></button>
             <button onclick="adminTab('products',this)" class="nav-item w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-shirt w-5"></i> <span class="side-label">Products</span></button>
-            <button onclick="adminTab('orders',this)" class="nav-item w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-box w-5"></i> <span class="side-label">Orders</span></button>
-            <div class="pl-12 space-y-1 -mt-1 mb-1">
+            <button onclick="toggleOrdersMenu(); adminTab('orders',this)" class="nav-item w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-box w-5"></i> <span class="side-label">Orders</span><i class="fa-solid fa-chevron-down ml-auto text-[9px] transition-transform" id="orders-chevron"></i></button>
+            <div id="orders-submenu" class="hidden pl-12 space-y-1 -mt-1 mb-1">
                 <button onclick="openOrdersView('all',this)" class="w-full text-left text-[11px] text-white/50 hover:text-white py-1">All orders</button>
                 <button onclick="openOrdersView('completed',this)" class="w-full text-left text-[11px] text-white/50 hover:text-white py-1">Completed orders</button>
             </div>
@@ -82,8 +82,8 @@
         <nav class="flex-1 py-4 text-sm">
             <button onclick="adminTab('overview',this)" class="nav-item w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-gauge-high w-5"></i> <span>Overview</span></button>
             <button onclick="adminTab('products',this)" class="nav-item w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-shirt w-5"></i> <span>Products</span></button>
-            <button onclick="adminTab('orders',this)" class="nav-item w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-box w-5"></i> <span>Orders</span></button>
-            <div class="pl-12 space-y-1 -mt-1 mb-1">
+            <button onclick="toggleOrdersMenu(); adminTab('orders',this)" class="nav-item w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-box w-5"></i> <span>Orders</span><i class="fa-solid fa-chevron-down ml-auto text-[9px]"></i></button>
+            <div id="orders-submenu-mobile" class="hidden pl-12 space-y-1 -mt-1 mb-1">
                 <button onclick="openOrdersView('all',this)" class="w-full text-left text-[11px] text-white/50 hover:text-white py-1">All orders</button>
                 <button onclick="openOrdersView('completed',this)" class="w-full text-left text-[11px] text-white/50 hover:text-white py-1">Completed orders</button>
             </div>
@@ -528,6 +528,13 @@ let adminUsdRate=0.085;
 async function loadAdminRate(){try{const r=await fetch('api/rate.php').then(x=>x.json());if(r.ok&&r.rate)adminUsdRate=r.rate;}catch(e){}render();}
 let products=[];
 let prodPage=1, custPage=1, orderPage=1, ordersFilter='all';
+function toggleOrdersMenu(){
+    ['orders-submenu','orders-submenu-mobile'].forEach(id=>{
+        const el=document.getElementById(id); if(el) el.classList.toggle('hidden');
+    });
+    const c=document.getElementById('orders-chevron');
+    if(c) c.style.transform = document.getElementById('orders-submenu')?.classList.contains('hidden') ? '' : 'rotate(180deg)';
+}
 function openOrdersView(filter, btn){ordersFilter=filter;orderPage=1;adminTab('orders',btn);render();}
 let topProductsList=[], topProductsPage=0, topProductsTimer=null;
 function paginate(list,page,per=10){const start=(page-1)*per;return {rows:list.slice(start,start+per),pages:Math.max(1,Math.ceil(list.length/per))};}
