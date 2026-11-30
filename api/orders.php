@@ -44,7 +44,7 @@ if ($action === 'status' && $method === 'POST') {
     if (!wa_valid_csrf($input)) wa_json(['ok' => false, 'message' => 'Invalid security token.'], 403);
     $orderId = trim((string)($input['order_id'] ?? ''));
     $status = trim((string)($input['status'] ?? 'processing'));
-    if (!in_array($status, ['processing', 'shipped', 'in_transit', 'delivered'], true)) $status = 'processing';
+    if (!in_array($status, ['processing', 'shipped', 'in_transit', 'delivered', 'completed'], true)) $status = 'processing';
 
     // Remember the previous row so we can notify the customer only on a real change.
     $beforeStmt = $pdo->prepare('SELECT status, customer, email FROM store_orders WHERE order_id = ? LIMIT 1');

@@ -80,6 +80,7 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS reviews (
 $pdo->exec('CREATE TABLE IF NOT EXISTS newsletter_subscribers (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(190) NOT NULL UNIQUE,
+    phone VARCHAR(40) NULL,
     created_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
 

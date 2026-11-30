@@ -7,8 +7,10 @@ require_once __DIR__ . '/mailer.php';
    whenever this endpoint is used, so older accounts are included too. */
 function wa_sync_subscribers(PDO $pdo): void
 {
+    try { $pdo->exec('ALTER TABLE newsletter_subscribers ADD COLUMN phone VARCHAR(40) NULL'); } catch (PDOException $e) { /* already there */ }
     try {
         $pdo->exec('INSERT IGNORE INTO newsletter_subscribers (email, created_at) SELECT email, NOW() FROM users WHERE email <> ""');
+        $pdo->exec('UPDATE newsletter_subscribers s JOIN users u ON u.email = s.email SET s.phone = u.phone WHERE (s.phone IS NULL OR s.phone = "") AND u.phone IS NOT NULL AND u.phone <> ""');
     } catch (PDOException $e) { /* ignore */ }
 }
 
@@ -21,7 +23,7 @@ $action = isset($input['action']) ? (string)$input['action'] : ($_GET['action'] 
 if ($method === 'GET' || $action === 'list') {
     if (empty($_SESSION['admin_id'])) wa_json(['ok' => false, 'message' => 'Admin sign-in required.'], 401);
     wa_sync_subscribers($pdo);
-    $rows = $pdo->query('SELECT id, email, created_at FROM newsletter_subscribers ORDER BY id DESC')->fetchAll();
+    $rows = $pdo->query('SELECT id, email, phone, created_at FROM newsletter_subscribers ORDER BY id DESC')->fetchAll();
     wa_json(['ok' => true, 'subscribers' => $rows, 'total' => count($rows)]);
 }
 
@@ -33,8 +35,9 @@ if ($action === 'subscribe') {
     $check = $pdo->prepare('SELECT id FROM newsletter_subscribers WHERE email = ? LIMIT 1');
     $check->execute([$email]);
     if ($check->fetch()) wa_json(['ok' => false, 'already' => true, 'message' => 'You are already subscribed.']);
-    $stmt = $pdo->prepare('INSERT IGNORE INTO newsletter_subscribers (email, created_at) VALUES (?, NOW())');
-    $stmt->execute([$email]);
+    $phone = trim((string)($input['phone'] ?? ''));
+    $stmt = $pdo->prepare('INSERT IGNORE INTO newsletter_subscribers (email, phone, created_at) VALUES (?, ?, NOW())');
+    $stmt->execute([$email, $phone]);
     wa_json(['ok' => true, 'message' => 'Email subscribed successfully.']);
 }
 
@@ -48,14 +51,14 @@ wa_sync_subscribers($pdo);
 if ($action === 'send_sms') {
     $message = trim((string)($input['message'] ?? ''));
     if ($message === '') wa_json(['ok' => false, 'message' => 'Message is required.'], 422);
-    $stmt = $pdo->query('SELECT DISTINCT phone FROM users WHERE phone IS NOT NULL AND phone <> "" AND phone NOT LIKE "+000%"');
-    $phones = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    $sent = 0; $failed = 0;
-    foreach ($phones as $phone) {
-        $res = wa_send_sms((string)$phone, $message);
-        if (!empty($res['ok'])) $sent++; else $failed++;
-    }
-    wa_json(['ok' => true, 'message' => "SMS sent to {$sent} user(s)." . ($failed ? " {$failed} failed." : ''), 'sent' => $sent, 'failed' => $failed, 'total' => count($phones)]);
+    $fromUsers = $pdo->query('SELECT phone FROM users WHERE phone IS NOT NULL AND phone <> "" AND phone NOT LIKE "+000%"')->fetchAll(PDO::FETCH_COLUMN);
+    $fromSubs = $pdo->query('SELECT phone FROM newsletter_subscribers WHERE phone IS NOT NULL AND phone <> ""')->fetchAll(PDO::FETCH_COLUMN);
+    $result = wa_send_sms_bulk(array_merge($fromUsers, $fromSubs), $message, 'Wear Adinkra');
+    wa_json([
+        'ok' => true,
+        'message' => "SMS sent to {$result['sent']} user(s)." . ($result['failed'] ? " {$result['failed']} failed — check api/storage/sms.log." : ''),
+        'sent' => $result['sent'], 'failed' => $result['failed'], 'total' => $result['total'],
+    ]);
 }
 
 $subject = trim((string)($input['subject'] ?? ''));

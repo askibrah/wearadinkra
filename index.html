@@ -2002,9 +2002,10 @@
                     </ul>
                     <div class="mt-6">
                         <p class="text-xs text-white font-semibold mb-2">Join our newsletter</p>
-                        <form onsubmit="subscribeNewsletter(event)" class="flex gap-2">
-                            <input id="newsletter-email" type="email" required placeholder="Your email address" class="min-w-0 flex-1 bg-white/10 border border-white/20 text-white placeholder-white/50 px-3 py-2 text-xs focus:outline-none focus:border-white/50">
-                            <button type="submit" class="shrink-0 bg-white/15 hover:bg-white/25 text-white px-3 py-2 text-[10px] uppercase tracking-wider">Join</button>
+                        <form onsubmit="subscribeNewsletter(event)" class="space-y-2">
+                            <input id="newsletter-email" type="email" required placeholder="Your email address" class="w-full bg-white/10 border border-white/20 text-white placeholder-white/50 px-3 py-2 text-xs focus:outline-none focus:border-white/50">
+                            <input id="newsletter-phone" type="tel" placeholder="Phone number (optional, for SMS)" class="w-full bg-white/10 border border-white/20 text-white placeholder-white/50 px-3 py-2 text-xs focus:outline-none focus:border-white/50">
+                            <button type="submit" class="w-full bg-white/15 hover:bg-white/25 text-white px-3 py-2 text-[10px] uppercase tracking-wider">Join newsletter</button>
                         </form>
                         <p id="newsletter-msg" class="text-[11px] text-brand-light mt-2"></p>
                     </div>
@@ -4746,10 +4747,10 @@
             try {
                 const res = await fetch('api/subscribe.php', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'subscribe', email })
+                    body: JSON.stringify({ action: 'subscribe', email, phone: (document.getElementById('newsletter-phone')?.value || '').trim() })
                 }).then(x => x.json());
                 if (msg) { msg.textContent = res.message || ''; msg.className = 'text-[11px] mt-2 ' + (res.ok ? 'text-green-300' : 'text-orange-300'); }
-                if (res.ok && input) { input.value = ''; playSuccessSound?.(); }
+                if (res.ok && input) input.value = '';
             } catch (err) { if (msg) { msg.textContent = 'Could not subscribe. Please try again.'; msg.className = 'text-[11px] mt-2 text-orange-300'; } }
         }
         function openDeliveryInfo() {
@@ -4804,22 +4805,6 @@
         function closeAllSizeGuides() {
             const m = document.getElementById('size-guide-all-modal');
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-        }
-
-        // --- NEWSLETTER ---
-        function subscribeNewsletter(e) {
-            e.preventDefault();
-            const input = document.getElementById('newsletter-email');
-            const msg = document.getElementById('newsletter-msg');
-            if (!input || !msg) return;
-            try {
-                const list = JSON.parse(localStorage.getItem('wa_newsletter') || '[]');
-                if (list.indexOf(input.value.trim()) === -1) list.push(input.value.trim());
-                localStorage.setItem('wa_newsletter', JSON.stringify(list));
-            } catch (err) { /* storage unavailable */ }
-            msg.innerText = 'Thank you! You are on the list.';
-            msg.classList.remove('hidden');
-            input.value = '';
         }
 
         // --- TRACK ORDER DRAWER ---
