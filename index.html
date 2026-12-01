@@ -404,6 +404,7 @@
             box-shadow: 0 4px 10px rgba(11, 19, 43, 0.25);
             animation: supportPulse 2.4s ease-in-out infinite;
         }
+        #social-auth-block, #social-divider { display: none !important; }
         .about-content { border-radius: 2px; }
         #page-story .about-content p { color: #0B132B !important; }
         #page-story .about-content h2, #page-story .about-content h3 { color: #0B132B !important; }
@@ -829,7 +830,7 @@
                 <h2 id="auth-title" class="font-serif text-2xl text-brand-dark">Welcome Back</h2>
                 <button onclick="closeAuth()" class="text-gray-400 hover:text-brand-dark text-2xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div id="social-auth-block" class="space-y-3 mb-6">
+            <div id="social-auth-block" class="hidden space-y-3 mb-6">
                 <button onclick="socialAuth('google')" class="w-full flex items-center justify-center gap-3 border border-gray-300 py-3 rounded hover:bg-gray-50 transition-colors">
                     <i class="fa-brands fa-google text-red-500"></i> Continue with Google
                 </button>
@@ -837,7 +838,7 @@
                     <i class="fa-brands fa-facebook text-blue-600"></i> Continue with Facebook
                 </button>
             </div>
-            <div id="social-divider" class="flex items-center gap-3 mb-6">
+            <div id="social-divider" class="hidden flex items-center gap-3 mb-6">
                 <div class="flex-1 h-px bg-gray-200"></div>
                 <span class="text-xs text-gray-400 uppercase">or</span>
                 <div class="flex-1 h-px bg-gray-200"></div>
@@ -849,6 +850,13 @@
                 <input type="email" id="auth-email" placeholder="Email address" class="w-full border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea">
                 <input type="tel" id="auth-phone" placeholder="Phone number" class="w-full border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea">
                 <input type="password" id="auth-password" required placeholder="Password" class="w-full border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea">
+                <div id="captcha-block" class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <p id="captcha-question" class="text-xs text-gray-600"></p>
+                        <button type="button" onclick="loadCaptcha()" title="New question" aria-label="New verification question" class="plain-btn text-brand-sea text-xs"><i class="fa-solid fa-rotate-right"></i></button>
+                    </div>
+                    <input type="text" id="captcha-answer" inputmode="numeric" placeholder="Your answer" class="w-full border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea">
+                </div>
                 <button type="submit" id="auth-submit" class="w-full bg-brand-sea text-white font-medium tracking-widest uppercase py-3 rounded hover:bg-brand-dark transition-colors">Log In</button>
             </form>
             <p id="auth-msg" class="text-sm text-center mt-4 text-red-600"></p>
@@ -2807,12 +2815,12 @@
                 const ages = girlsAges.length ? girlsAges : allAges;
                 let html = '<p class="text-xs font-semibold text-brand-dark uppercase tracking-wider mb-3">Sizes</p>';
                 if (isKidsCat) {
-                    html += '<div class="mb-3"><p class="text-xs text-gray-600 mb-2">All Boys/Girls Young</p><div class="flex flex-wrap gap-2">'
+                    html += '<div class="mb-3"><p class="text-xs text-gray-600 mb-2">Boys/Girls Young</p><div class="flex flex-wrap gap-2">'
                         + ages.map(a => '<button type="button" onclick="selectKid(this)" data-sex="Boys/Girls" data-age="' + escapeHtml(a) + '" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">' + escapeHtml(a) + '</button>').join('')
                         + '</div></div>';
                 }
                 if (freeSizes.length) {
-                    html += '<div><p class="text-xs text-gray-600 mb-2">Kimono Ladies Free Wear</p><div class="flex flex-wrap gap-2">'
+                    html += '<div><p class="text-xs text-gray-600 mb-2">Kimono Ladies Free Wear/Male Casual Wear</p><div class="flex flex-wrap gap-2">'
                         + freeSizes.map(s => '<button type="button" onclick="selectKidFree(this)" data-size="' + escapeHtml(s) + '" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">' + escapeHtml(s) + '</button>').join('')
                         + '</div></div>';
                 }
@@ -2990,13 +2998,13 @@
             const sizeBox = document.getElementById('atc-sizes');
             let sizeHtml = '';
             if (isKids) {
-                sizeHtml += '<div class="mb-3"><p class="text-[11px] text-gray-500 mb-1">All Boys/Girls Young</p><div class="flex flex-wrap gap-2">'
+                sizeHtml += '<div class="mb-3"><p class="text-[11px] text-gray-500 mb-1">Boys/Girls Young</p><div class="flex flex-wrap gap-2">'
                     + (girlsAges.length ? girlsAges : allAges).map(a =>
                         '<button type="button" onclick="selectAtcSize(this)" data-age="' + escapeHtml(a) + '" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">' + escapeHtml(a) + '</button>').join('')
                     + '</div></div>';
             }
             if (freeSizes.length) {
-                sizeHtml += '<div><p class="text-[11px] text-gray-500 mb-1">Kimono Ladies Free Wear</p><div class="flex flex-wrap gap-2">'
+                sizeHtml += '<div><p class="text-[11px] text-gray-500 mb-1">Kimono Ladies Free Wear/Male Casual Wear</p><div class="flex flex-wrap gap-2">'
                     + freeSizes.map(s =>
                         '<button type="button" onclick="selectAtcFree(this)" data-size="' + escapeHtml(s) + '" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">' + escapeHtml(s) + '</button>').join('')
                     + '</div></div>';
@@ -3351,6 +3359,19 @@
 
         // --- AUTH (LOGIN / SIGNUP) ---
         let authMode = 'login';
+        async function loadCaptcha() {
+            const q = document.getElementById('captcha-question');
+            const a = document.getElementById('captcha-answer');
+            if (q) q.textContent = 'Loading question…';
+            if (a) a.value = '';
+            try {
+                const r = await fetch('api/captcha.php', { credentials: 'same-origin' });
+                const d = await r.json();
+                if (q) q.textContent = d.ok ? d.question : 'Could not load a question — tap refresh.';
+            } catch (e) {
+                if (q) q.textContent = 'Could not load a question — tap refresh.';
+            }
+        }
         function openAuth(mode) {
             authMode = mode || 'login';
             applyAuthMode();
@@ -3394,6 +3415,8 @@
             const emailField = document.getElementById('auth-email');
             const toggleText = document.getElementById('auth-toggle-text');
             const toggleBtn = document.getElementById('auth-toggle-btn');
+            const captchaBlock = document.getElementById('captcha-block');
+            if (captchaBlock) captchaBlock.classList.toggle('hidden', authMode !== 'signup');
             if (authMode === 'signup') {
                 title.innerText = 'Create Account';
                 submit.innerText = 'Sign Up';
@@ -3405,6 +3428,7 @@
                 const sb = document.getElementById('social-auth-block'); if (sb) sb.classList.add('hidden');
                 const sd = document.getElementById('social-divider'); if (sd) sd.classList.add('hidden');
                 const ft = document.getElementById('forgot-toggle'); if (ft) ft.classList.add('hidden');
+                loadCaptcha();
             } else {
                 title.innerText = 'Welcome Back';
                 submit.innerText = 'Log In';
@@ -3601,8 +3625,10 @@
             if (authMode === 'signup') {
                 const name = document.getElementById('auth-name').value.trim();
                 if (!email) { authMessage('Enter a valid email address.', true); return; }
-                const result = await waApi('register', { name, email, phone, password });
-                if (!result.ok) { authMessage(result.message, true); return; }
+                const captchaAnswer = (document.getElementById('captcha-answer')?.value || '').trim();
+                if (!captchaAnswer) { authMessage('Please answer the verification question.', true); return; }
+                const result = await waApi('register', { name, email, phone, password, captcha_answer: captchaAnswer });
+                if (!result.ok) { authMessage(result.message, true); loadCaptcha(); return; }
                 resetOtpPanel();
                 pendingVerifyEmail = email;
                 setOtpPanel(true);

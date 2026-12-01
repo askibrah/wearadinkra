@@ -113,7 +113,7 @@ function wa_send_otps(PDO $pdo, array $user, string $otp, string $activationToke
         wa_log('api/storage/mail.log', date('c') . " !! ACTIVATION EMAIL FAILED -> {$email}" . PHP_EOL);
     }
     if (!str_starts_with((string)($user['phone'] ?? ''), '+000')) {
-        wa_send_sms((string)$user['phone'], 'Wear Adinkra: Your verification code is ' . $otp . '. Expires in 10 minutes.');
+        wa_send_sms((string)$user['phone'], 'Wearadinkra: Your verification code is ' . $otp . '. Expires in 10 minutes.');
     }
     return $mailOk;
 }
@@ -167,6 +167,14 @@ switch ($action) {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) wa_json(['ok' => false, 'message' => 'Enter a valid email address.'], 422);
         if ($phoneRaw !== '' && !preg_match('/^\+[0-9]{9,16}$/', $phone)) wa_json(['ok' => false, 'message' => 'Enter a valid phone number.'], 422);
         if (strlen($password) < 8) wa_json(['ok' => false, 'message' => 'Password must be at least 8 characters.'], 422);
+
+        // Anti-bot challenge. Consumed once, whether right or wrong.
+        $answer = strtolower(trim((string)($input['captcha_answer'] ?? '')));
+        $expected = (string)($_SESSION['wa_captcha_answer'] ?? '');
+        unset($_SESSION['wa_captcha_answer']);
+        if ($expected === '' || $answer === '' || (string)(int)$answer !== $expected) {
+            wa_json(['ok' => false, 'captcha_required' => true, 'message' => 'Incorrect verification answer. Please try the new question.'], 422);
+        }
 
         $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ? OR phone = ? LIMIT 1');
         $stmt->execute([$email, $phone]);
@@ -381,7 +389,7 @@ switch ($action) {
             $otp = wa_generate_otp($pdo, (int)$user['id'], 'reset', RESET_OTP_TTL);
             wa_email_otp($user['email'], $user['name'], $otp, 15);
             if (!str_starts_with($user['phone'], '+000')) {
-                wa_send_sms($user['phone'], 'Wear Adinkra: Your password reset code is ' . $otp . '. Expires in 15 minutes.');
+                wa_send_sms($user['phone'], 'Wearadinkra: Your password reset code is ' . $otp . '. Expires in 15 minutes.');
             }
         }
         wa_record_attempt($pdo, $rateKey, false);
@@ -471,7 +479,7 @@ switch ($action) {
         if ($phone !== '') {
             $brief = $items;
             if (strlen($brief) > 120) $brief = substr($brief, 0, 117) . '...';
-            wa_send_sms($phone, 'Wear Adinkra: order ' . $orderId . ' confirmed. Total GH₵ ' . number_format($total, 2) . ' via ' . strtoupper($method) . '. ' . $brief . ' Thank you!');
+            wa_send_sms($phone, 'Wearadinkra: order ' . $orderId . ' confirmed. Total GH₵ ' . number_format($total, 2) . ' via ' . strtoupper($method) . '. ' . $brief . ' Thank you!');
         }
         wa_json(['ok' => true, 'message' => 'Order notification sent.']);
 
