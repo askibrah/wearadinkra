@@ -43,6 +43,43 @@
         #notif-panel.hidden { display:none !important; }
         #notif-panel > div:first-child { flex-shrink:0; }
         #notif-list { max-height:calc(50vh - 58px) !important; overflow-y:auto; flex:1 1 auto; }
+
+        /* ---------------- Responsive dashboard ---------------- */
+        html, body { max-width:100%; overflow-x:hidden; }
+        main { min-width:0; }
+        .card { min-width:0; }
+        img, svg, canvas { max-width:100%; height:auto; }
+        /* Scrollable tables on wide screens */
+        .table-responsive { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        table.rt { width:100%; border-collapse:collapse; }
+        table.rt td, table.rt th { overflow-wrap:anywhere; word-break:break-word; }
+
+        @media (max-width: 768px) {
+            main { width:100%; }
+            main > .p-6, main > div.p-6 { padding:1rem !important; }
+            header { padding-left:1rem !important; padding-right:1rem !important; gap:.5rem !important; }
+            header h1 { font-size:1.05rem !important; }
+            header p { display:none !important; }
+            .card { border-radius:0 !important; }
+            .card.p-6, .card.p-10 { padding:1rem !important; }
+            #notif-panel { width:calc(100vw - 2rem) !important; max-width:calc(100vw - 2rem) !important; }
+            #admin-chart { overflow-x:auto; }
+            #admin-chart > .flex { min-width:520px; }
+            #admin-stats > * { min-width:0; }
+            #admin-stats .text-2xl, #admin-stats .text-3xl { font-size:1.35rem !important; }
+
+            /* Stacked "card" tables: nothing hidden, nothing distorted */
+            .table-responsive { overflow-x:visible; }
+            table.rt { min-width:0 !important; }
+            table.rt thead { display:none !important; }
+            table.rt, table.rt tbody, table.rt tr, table.rt td { display:block !important; width:100% !important; }
+            table.rt tr { margin:0 0 1rem 0 !important; border:1px solid #e5e7eb !important; border-radius:12px !important; background:#fff !important; padding:.75rem !important; box-shadow:0 1px 3px rgba(11,19,43,.06); }
+            table.rt td { border:0 !important; padding:.55rem .25rem !important; text-align:left !important; max-width:none !important; white-space:normal !important; }
+            table.rt td.flex, table.rt td.flex-1, table.rt td[class*="max-w"] { display:block !important; max-width:none !important; }
+            table.rt td::before { content: attr(data-label); display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#6b7280; margin-bottom:.2rem; }
+            table.rt td[data-label=""]::before, table.rt td.no-label::before { content:"" !important; display:none !important; }
+            table.rt td img { max-width:100% !important; height:auto !important; }
+        }
     </style>
 </head>
 <body class="bg-[#f6f7fb] min-h-screen">
@@ -1586,6 +1623,36 @@ async function renderSymbols() {
 }
 async function adminLogout(){await api('logout');location.href='admin-login.html';}
 boot();
+</script>
+<script>
+/* Responsive tables: wrap in a scroll container and label cells for mobile card view.
+   Runs on load and after any dynamic render, so nothing is hidden on small screens. */
+(function(){
+  function labelTables(){
+    var tables=document.querySelectorAll('table');
+    tables.forEach(function(t){
+      if(t.classList.contains('no-rt')) return;
+      if(!t.parentElement || !t.parentElement.classList.contains('table-responsive')){
+        if(!t.closest('.table-responsive')){
+          var w=document.createElement('div'); w.className='table-responsive';
+          t.parentNode.insertBefore(w,t); w.appendChild(t);
+        }
+      }
+      t.classList.add('rt');
+      var heads=Array.prototype.map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.replace(/\s+/g,' ').trim();});
+      Array.prototype.forEach.call(t.querySelectorAll('tbody tr'),function(tr){
+        Array.prototype.forEach.call(tr.children,function(td,i){
+          if(td.tagName!=='TD') return;
+          if(!td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]||'');
+        });
+      });
+    });
+  }
+  var scheduled=false;
+  function schedule(){ if(scheduled) return; scheduled=true; requestAnimationFrame(function(){ scheduled=false; labelTables(); }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',labelTables); else labelTables();
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
