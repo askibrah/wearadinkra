@@ -81,7 +81,7 @@
     <aside id="mobile-side-drawer" class="fixed left-0 top-0 h-full w-64 max-w-[85vw] bg-[#0B132B] text-white z-[90] flex flex-col transform -translate-x-full transition-transform duration-300 md:hidden">
         <div class="px-6 py-7 flex items-center gap-3 border-b border-white/10">
             <img src="assets/wearadinkra-logo.png" class="w-10 h-10 object-contain" alt="">
-            <div><p class="font-bold text-sm leading-none">WEAR ADINKRA</p><p class="text-[9px] tracking-[0.2em] text-white/50 mt-1">ADMIN PANEL</p></div>
+            <div><p class="font-bold text-sm leading-none">WEARADINKRA</p><p class="text-[9px] tracking-[0.2em] text-white/50 mt-1">ADMIN PANEL</p></div>
             <button onclick="closeMobileSidebar()" class="ml-auto text-white/70 hover:text-white text-xl" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <nav class="flex-1 py-4 text-sm">
@@ -518,7 +518,7 @@
 
 <!-- Admin loader -->
 <div id="admin-loader" class="hidden fixed inset-0 bg-white z-[95] items-center justify-center transition-opacity duration-500">
-    <div class="flex flex-col items-center"><img src="assets/wearadinkra-logo.png" class="w-28 h-28 object-contain loader-logo" alt=""><p class="text-brand-sea tracking-[0.3em] uppercase text-xs mt-6">Wear Adinkra</p><div class="w-44 h-0.5 bg-brand-light/40 mt-4 overflow-hidden"><div class="h-full bg-brand-sea transition-all duration-700" style="width:100%"></div></div><p class="text-brand-dark/50 text-[10px] tracking-[0.2em] uppercase mt-3">Loading heritage…</p></div>
+    <div class="flex flex-col items-center"><img src="assets/wearadinkra-logo.png" class="w-28 h-28 object-contain loader-logo" alt=""><p class="text-brand-sea tracking-[0.3em] uppercase text-xs mt-6">Wearadinkra</p><div class="w-44 h-0.5 bg-brand-light/40 mt-4 overflow-hidden"><div class="h-full bg-brand-sea transition-all duration-700" style="width:100%"></div></div><p class="text-brand-dark/50 text-[10px] tracking-[0.2em] uppercase mt-3">Loading heritage…</p></div>
 </div>
 
 <!-- Image/video modal -->
@@ -902,13 +902,18 @@ let editingId=null;
     const CATEGORY_SIZE_GROUPS = {
         adult: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
         girls: ['2-3 yrs', '4-5 yrs', '6-8 yrs', '9-11 yrs', '12-14 yrs', '14-16 yrs'],
-        boys: ['2-3 yrs', '4-5 yrs', '6-8 yrs', '9-11 yrs', '12-14 yrs', '14-16 yrs']
+        boys: ['M–L', 'XL–2XL', '3XL – 4XL']
+    };
+    const CATEGORY_SIZE_LABELS = {
+        adult: 'Adult',
+        girls: 'All Boys/Girls Young',
+        boys: 'Kimono Ladies Free Wear'
     };
     function renderCategorySizeOptions() {
         const box = document.getElementById('cat-sizes-box');
         if (!box) return;
         box.innerHTML = Object.entries(CATEGORY_SIZE_GROUPS).map(([group, values]) =>
-            '<div><div class="flex items-center gap-2 mb-1"><label class="flex items-center gap-1 text-[11px] text-brand-dark cursor-pointer font-medium"><input type="checkbox" class="cat-all accent-brand-sea" data-group="' + group + '" onchange="toggleAllCategorySizes(\'' + group + '\', this.checked)"> All</label><p class="text-[11px] text-gray-500 capitalize">' + group + '</p></div><div class="flex flex-wrap gap-2">' +
+            '<div><div class="flex items-center gap-2 mb-1"><label class="flex items-center gap-1 text-[11px] text-brand-dark cursor-pointer font-medium"><input type="checkbox" class="cat-all accent-brand-sea" data-group="' + group + '" onchange="toggleAllCategorySizes(\'' + group + '\', this.checked)"> All</label><p class="text-[11px] text-gray-500">' + CATEGORY_SIZE_LABELS[group] + '</p></div><div class="flex flex-wrap gap-2">' +
             values.map(v => '<label class="flex items-center gap-1 border border-gray-300 px-2 py-1 text-xs cursor-pointer"><input type="checkbox" class="cat-size accent-brand-sea" data-group="' + group + '" value="' + esc(v) + '"> ' + esc(v) + '</label>').join('') +
             '</div></div>').join('');
     }
