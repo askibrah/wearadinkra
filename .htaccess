@@ -38,3 +38,45 @@ RedirectMatch 404 (?i)/\.(git|gitignore|gitattributes|htaccess|env)
     RewriteEngine On
     RewriteRule ^sql/ - [F,L]
 </IfModule>
+
+# Block sensitive files that must never be downloadable
+<FilesMatch "(?i)(config\.php|config\.example\.php|\.env|\.env\..*|\.git.*|.*\.sql|.*\.bak|.*\.old|.*\.backup|.*\.zip|.*\.tar\.gz)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Security headers (static + PHP responses)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), payment=(self)"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always unset X-Powered-By
+    # HSTS only once HTTPS is confirmed working. Keep preload off initially.
+    <IfModule mod_rewrite.c>
+        RewriteCond %{HTTPS} on
+        RewriteRule ^ - [E=HTTPS_ON:1]
+    </IfModule>
+    Header always set Strict-Transport-Security "max-age=15552000; includeSubDomains" env=HTTPS_ON
+    # CSP allows existing inline scripts + required CDNs + payment/OAuth providers.
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; frame-ancestors 'self'; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://js.paystack.co https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://connect.facebook.net https://apis.google.com; connect-src 'self' https://api.paystack.co https://checkout.paystack.com https://www.paystack.co https://oauth2.googleapis.com https://graph.facebook.com https://ip-api.com https://www.google-analytics.com https://www.googletagmanager.com; frame-src 'self' https://checkout.paystack.com https://standard.paystack.co https://www.youtube.com https://www.youtube-nocookie.com https://www.tiktok.com; form-action 'self' https://checkout.paystack.com"
+</IfModule>
+
+<IfModule mod_expires.c>
+    # Avoid caching API JSON; static assets may cache briefly.
+    <FilesMatch "(?i)\.(php)$">
+        Header set Cache-Control "no-store"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)api/.*\.php$">
+        Header always set Cache-Control "no-store, no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>

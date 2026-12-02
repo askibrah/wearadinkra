@@ -17,19 +17,7 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS admins (
 ) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
 try { $pdo->exec('ALTER TABLE admins ADD COLUMN phone VARCHAR(40) NULL'); } catch (Exception $e) { /* column exists */ }
 
-/* Seed demo admin accounts on first run. */
-$seed = [
-    ['Super Admin', 'admin@wearadinkra.com', 'super_admin'],
-    ['Manager', 'manager@wearadinkra.com', 'manager'],
-];
-foreach ($seed as $s) {
-    $stmt = $pdo->prepare('SELECT id FROM admins WHERE email = ? LIMIT 1');
-    $stmt->execute([$s[1]]);
-    if (!$stmt->fetch()) {
-        $stmt = $pdo->prepare('INSERT INTO admins (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, NOW())');
-        $stmt->execute([$s[0], $s[1], password_hash('Admin123!', PASSWORD_DEFAULT), $s[2]]);
-    }
-}
+/* No demo admin accounts are seeded. Create admins explicitly with a strong unique password. */
 
 function wa_admin_public(array $a): array
 {

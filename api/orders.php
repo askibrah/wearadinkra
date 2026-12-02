@@ -46,10 +46,20 @@ if ($action === 'customer_complete' && $method === 'POST') {
     if (!wa_valid_csrf($input)) wa_json(['ok' => false, 'message' => 'Invalid security token. Please reload.'], 403);
     $orderId = trim((string)($input['order_id'] ?? ''));
     if ($orderId === '') wa_json(['ok' => false, 'message' => 'Missing order.'], 422);
-    $stmt = $pdo->prepare('SELECT status FROM store_orders WHERE order_id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT status, email, guest FROM store_orders WHERE order_id = ? LIMIT 1');
     $stmt->execute([$orderId]);
     $row = $stmt->fetch();
     if (!$row) wa_json(['ok' => false, 'message' => 'Order not found.'], 404);
+    // Admins may update any order. Guest orders stay completable from tracking by order id.
+    // Signed-in customers may only complete their own orders.
+    $owned = !empty($_SESSION['admin_id']) || !empty($row['guest']);
+    if (!$owned && !empty($_SESSION['user_id'])) {
+        $u = $pdo->prepare('SELECT email FROM users WHERE id = ? LIMIT 1');
+        $u->execute([(int)$_SESSION['user_id']]);
+        $email = strtolower(trim((string)$u->fetchColumn()));
+        $owned = $email !== '' && $email === strtolower(trim((string)$row['email']));
+    }
+    if (!$owned) wa_json(['ok' => false, 'message' => 'Not allowed.'], 403);
     if (!in_array($row['status'], ['delivered', 'completed'], true)) wa_json(['ok' => false, 'message' => 'This order can only be completed once delivered.'], 422);
     $stmt = $pdo->prepare('UPDATE store_orders SET status = "completed", is_new = 0 WHERE order_id = ?');
     $stmt->execute([$orderId]);
@@ -121,9 +131,28 @@ if ($action === 'seen') {
 }
 
 $orderId = trim((string)($input['order_id'] ?? ''));
-$total = (float)($input['total'] ?? 0);
-if ($orderId === '' || $total <= 0) wa_json(['ok' => false, 'message' => 'Invalid order.'], 422);
 $items = is_array($input['items'] ?? null) ? json_encode($input['items']) : (string)($input['items'] ?? '[]');
+$fulfillment = ($input['fulfillment'] ?? 'pickup') === 'delivery' ? 'delivery' : 'pickup';
+// Never trust client-sent totals: recalculate from the database and order terms.
+$decoded = json_decode($items, true);
+$subtotal = 0.0;
+if (is_array($decoded)) {
+    foreach ($decoded as $it) {
+        if (!is_array($it)) continue;
+        $qty = max(1, (int)($it['quantity'] ?? $it['qty'] ?? 1));
+        $pid = (int)($it['id'] ?? $it['product_id'] ?? 0);
+        if ($pid <= 0) wa_json(['ok' => false, 'message' => 'Invalid order item.'], 422);
+        $ps = $pdo->prepare('SELECT price FROM products WHERE id = ? LIMIT 1');
+        $ps->execute([$pid]);
+        $unit = $ps->fetchColumn();
+        if ($unit === false || $unit === null) wa_json(['ok' => false, 'message' => 'Unknown product in order.'], 422);
+        $subtotal += (float)$unit * $qty;
+    }
+}
+$deliveryFee = $fulfillment === 'delivery' ? 100.0 : 0.0;
+$processingFee = $subtotal * (defined('PAYPAL_FEE_RATE') ? (float)PAYPAL_FEE_RATE : 0.01);
+$total = round($subtotal + $processingFee + $deliveryFee, 2);
+if ($orderId === '' || $total <= 0) wa_json(['ok' => false, 'message' => 'Invalid order.'], 422);
 $stmt = $pdo->prepare('INSERT INTO store_orders (order_id, customer, email, phone, total, method, items, guest, fulfillment, delivery_fee, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
     ON DUPLICATE KEY UPDATE order_id = order_id');
 $customer = mb_substr(trim((string)($input['customer'] ?? 'Customer')), 0, 190);
@@ -131,8 +160,6 @@ $email = mb_substr(trim((string)($input['email'] ?? '')), 0, 190);
 $phone = mb_substr(trim((string)($input['phone'] ?? '')), 0, 40);
 $methodName = mb_substr(trim((string)($input['method'] ?? '')), 0, 40);
 $guest = !empty($input['guest']) ? 1 : 0;
-$fulfillment = ($input['fulfillment'] ?? 'pickup') === 'delivery' ? 'delivery' : 'pickup';
-$deliveryFee = (float)($input['delivery_fee'] ?? 0);
 $stmt->execute([$orderId, $customer, $email, $phone, $total, $methodName, $items, $guest, $fulfillment, $deliveryFee]);
 
 // Notify admin(s) by email and SMS

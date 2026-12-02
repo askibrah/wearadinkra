@@ -84,8 +84,9 @@ function downloadReceipt(){
     document.getElementById('r-address').textContent = c.address || '';
     document.getElementById('r-contact').textContent = [c.email, c.phone].filter(Boolean).join(' · ');
     document.getElementById('r-method').textContent = (order.method || '').toUpperCase();
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     document.getElementById('r-items').innerHTML = (order.items || []).map(i =>
-        '<tr class="border-b border-gray-100"><td class="py-3 text-sm text-brand-dark">' + i.name + '</td><td class="py-3 text-center text-sm">' + i.quantity + '</td><td class="py-3 text-right text-sm">' + money(i.price * i.quantity) + '</td></tr>'
+        '<tr class="border-b border-gray-100"><td class="py-3 text-sm text-brand-dark">' + esc(i.name) + '</td><td class="py-3 text-center text-sm">' + esc(i.quantity) + '</td><td class="py-3 text-right text-sm">' + money(i.price * i.quantity) + '</td></tr>'
     ).join('');
     document.getElementById('r-subtotal').textContent = money(order.total);
     document.getElementById('r-total').textContent = money(order.total);

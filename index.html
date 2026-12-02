@@ -2730,7 +2730,7 @@
                 total: total, method: method, guest: !account,
                 fulfillment: pending ? pending.fulfillment : fulfillment,
                 delivery_fee: pending ? (pending.deliveryFee || 0) : (fulfillment === 'delivery' ? DELIVERY_FEE : 0),
-                items: snapshot.map(i => ({ name: i.name, quantity: i.quantity, price: i.price, image: i.image, size: i.size || '', color: i.color || '', symbol: i.symbol || '', kidAge: i.kidAge || '', kidHeight: i.kidHeight || '', kidSex: i.kidSex || '' }))
+                items: snapshot.map(i => ({ id: i.id, name: i.name, quantity: i.quantity, price: i.price, image: i.image, size: i.size || '', color: i.color || '', symbol: i.symbol || '', kidAge: i.kidAge || '', kidHeight: i.kidHeight || '', kidSex: i.kidSex || '' }))
             });
 
             cart = [];
@@ -4777,7 +4777,8 @@
         let selectedKid = { sex: '', age: '' };
         function colorHex(name) {
             const map = { Black:'#111111', Yellow:'#F5C542', Blue:'#1565C0', White:'#FFFFFF', Offwhite:'#F5F0E6', Pink:'#D81B60', 'Sea Blue':'#1C5D99', Mint:'#A8E6CF', Green:'#2E7D32', Red:'#C62828', Grey:'#9CA3AF', Brown:'#6D4C41', 'White-Brown':'#E4D5C1' };
-            return map[name] || name || '#ffffff';
+            const value = map[name] || name || '#ffffff';
+            return /^#[0-9a-f]{3,8}$/i.test(value) ? value : '#ffffff';
         }
         function renderSymbolOptions() {
             const box = document.getElementById('symbol-options');

@@ -13,7 +13,7 @@ declare(strict_types=1);
  * --------------------------------------------------------------- */
 
 define('APP_URL', 'http://localhost/wearadinkra/');
-define('APP_NAME', 'Wear Adinkra');
+define('APP_NAME', 'Wearadinkra');
 
 /* MySQL database — adjust these to match your hosting environment */
 define('DB_HOST', '127.0.0.1');
@@ -95,6 +95,11 @@ define('FACEBOOK_CLIENT_ID', '');
 define('FACEBOOK_CLIENT_SECRET', '');
 
 /* Secure session settings */
+@ini_set('expose_php', '0');
+@ini_set('session.use_strict_mode', '1');
+@ini_set('session.use_only_cookies', '1');
+@ini_set('session.cookie_httponly', '1');
+@ini_set('session.cookie_samesite', 'Lax');
 if (session_status() === PHP_SESSION_NONE) {
     session_name('wa_session');
     session_set_cookie_params([
@@ -114,9 +119,13 @@ if (empty($_SESSION['csrf_token'])) {
 
 date_default_timezone_set('Africa/Accra');
 
+header_remove('X-Powered-By');
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(self)');
+header('Cross-Origin-Opener-Policy: same-origin');
 
 function wa_json(array $data, int $status = 200): void
 {
