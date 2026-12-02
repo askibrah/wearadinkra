@@ -30,6 +30,7 @@ if ($method === 'GET' || $action === 'list') {
 if ($method !== 'POST') wa_json(['ok' => false, 'message' => 'Method not allowed.'], 405);
 
 if ($action === 'subscribe') {
+    if (!wa_valid_csrf($input)) wa_json(['ok' => false, 'message' => 'Invalid security token. Please reload.'], 403);
     $email = strtolower(trim((string)($input['email'] ?? '')));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) wa_json(['ok' => false, 'message' => 'Please enter a valid email address.'], 422);
     $check = $pdo->prepare('SELECT id FROM newsletter_subscribers WHERE email = ? LIMIT 1');

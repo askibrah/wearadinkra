@@ -4990,9 +4990,10 @@
             const email = (input?.value || '').trim();
             if (!email) return;
             try {
+                const csrf = await waFetchCsrf();
                 const res = await fetch('api/subscribe.php', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'subscribe', email, phone: (document.getElementById('newsletter-phone')?.value || '').trim() })
+                    body: JSON.stringify({ action: 'subscribe', csrf_token: csrf, email, phone: (document.getElementById('newsletter-phone')?.value || '').trim() })
                 }).then(x => x.json());
                 if (msg) { msg.textContent = res.message || ''; msg.className = 'text-[11px] mt-2 ' + (res.ok ? 'text-green-300' : 'text-orange-300'); }
                 if (res.ok && input) { input.value = ''; try { playTone([659.25, 880]); } catch (e) { /* sound optional */ } }
