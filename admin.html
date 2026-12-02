@@ -609,8 +609,7 @@ async function boot(){
             (JSON.parse(localStorage.getItem('wa_orders')||'[]')).forEach(o=>map[o.id]=o);
             r.orders.forEach(o=>{
                 if(!map[o.order_id])map[o.order_id]={id:o.order_id,date:o.created_at,method:o.method,total:Number(o.total),status:o.status,guest:Number(o.guest)===1,fulfillment:o.fulfillment||'pickup',deliveryFee:Number(o.delivery_fee||0),customer:{name:o.customer,email:o.email,phone:o.phone},items:(()=>{try{return JSON.parse(o.items||'[]');}catch(e){return [];}})()};
-                else { map[o.order_id].fulfillment=o.fulfillment||'pickup'; map[o.order_id].deliveryFee=Number(o.delivery_fee||0); }
-                else map[o.order_id].status=o.status;
+                else { map[o.order_id].fulfillment=o.fulfillment||'pickup'; map[o.order_id].deliveryFee=Number(o.delivery_fee||0); map[o.order_id].status=o.status; }
             });
             localStorage.setItem('wa_orders',JSON.stringify(Object.values(map)));
         }
@@ -1624,6 +1623,8 @@ async function renderSymbols() {
 }
 window.adminTab = adminTab; // expose (adminTab is scoped inside boot())
 async function adminLogout(){await api('logout');location.href='admin-login.html';}
+window.boot = boot;
+window.render = render;
 boot();
 </script>
 <script>
