@@ -783,7 +783,7 @@ function render(){
         {icon:'fa-users',label:'Customers',value:customers.length,color:'text-emerald-600',tab:'customers'},
         {icon:'fa-star',label:'Reviews',value:reviews.length,color:'text-amber-500',tab:'reviews'}
     ];
-    document.getElementById('admin-stats').innerHTML=stats.map(s=>`<button type="button" onclick="adminTab('${s.tab}')" class="card p-5 text-left w-full cursor-pointer hover:border-brand-sea hover:shadow-md transition-all" title="Open ${s.label}"><div class="flex justify-between items-start"><div><p class="text-xs text-gray-500 uppercase tracking-wider">${s.label}</p><p class="text-3xl font-bold text-[#0B132B] mt-2">${s.value}</p></div><span class="${s.color} text-xl"><i class="fa-solid ${s.icon}"></i></span></div></button>`).join('')+
+    document.getElementById('admin-stats').innerHTML=stats.map(s=>`<button type="button" onclick="window.adminTab('${s.tab}')" class="card p-5 text-left w-full cursor-pointer hover:border-brand-sea hover:shadow-md transition-all" title="Open ${s.label}"><div class="flex justify-between items-start"><div><p class="text-xs text-gray-500 uppercase tracking-wider">${s.label}</p><p class="text-3xl font-bold text-[#0B132B] mt-2">${s.value}</p></div><span class="${s.color} text-xl"><i class="fa-solid ${s.icon}"></i></span></div></button>`).join('')+
         `<div class="card p-5"><div class="flex justify-between items-start"><div><p class="text-xs text-gray-500 uppercase tracking-wider">Total order amount</p><p class="text-2xl font-bold text-brand-sea mt-2">${money(totalRevenue)}</p></div><span class="text-brand-sea text-xl"><i class="fa-solid fa-coins"></i></span></div></div>`+
         `<div class="card p-5"><div class="flex justify-between items-start"><div><p class="text-xs text-gray-500 uppercase tracking-wider">Total in USD</p><p class="text-2xl font-bold text-emerald-600 mt-2" id="admin-usd-total">$ ${(totalRevenue*adminUsdRate).toFixed(2)}</p></div><span class="text-emerald-600 text-xl"><i class="fa-solid fa-dollar-sign"></i></span></div></div>`;
     document.getElementById('admin-recent-orders').innerHTML=orders.length?orders.slice(0,5).map(o=>`<div class="flex justify-between items-center border-b border-gray-100 py-3 last:border-0"><div><p class="text-sm font-semibold text-[#0B132B]">${o.id}</p><p class="text-xs text-gray-500">${esc(o.customer?o.customer.name:'Customer')} · ${o.date}</p></div><div class="text-right"><p class="text-sm font-semibold">${money(o.total)}</p><p class="text-[10px] text-green-600">Processing</p></div></div>`).join(''):'<p class="text-sm text-gray-500">No orders yet.</p>';
@@ -1625,6 +1625,24 @@ async function renderSymbols() {
 window.adminTab = adminTab; // expose (adminTab is scoped inside boot())
 async function adminLogout(){await api('logout');location.href='admin-login.html';}
 boot();
+</script>
+<script>
+/* Fallback global so stat-card links and nav always work. */
+window.adminTab = async function(name, btn){
+    document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.add('hidden'); });
+    var panel = document.getElementById('tab-' + name); if (panel) panel.classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(function(n){
+        n.classList.remove('active'); n.classList.remove('text-brand-sea');
+        var call = n.getAttribute('onclick') || '';
+        if (call.includes("'" + name + "'")) n.classList.add('active');
+    });
+    if (btn) btn.classList.add('active');
+    if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
+    var title = document.getElementById('page-title'); if (title) title.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    if (name === 'visits' && typeof renderVisits === 'function') renderVisits();
+    if (name === 'symbols' && typeof renderSymbols === 'function') renderSymbols();
+    if (name === 'subscribers' && typeof renderSubscribers === 'function') renderSubscribers();
+};
 </script>
 <script>
 /* Responsive tables: wrap in a scroll container and label cells for mobile card view.
