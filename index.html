@@ -721,10 +721,21 @@
             <!-- Items injected via JS -->
         </div>
 
+        <!-- Pick up / delivery tabs -->
+        <div id="fulfillment-tabs" class="px-6 pt-4 pb-4 border-t border-gray-200 bg-white">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Pick up or delivery</p>
+            <div class="flex border border-gray-300 overflow-hidden text-xs uppercase tracking-wider">
+                <button type="button" class="fulfillment-tab flex-1 py-2.5 font-medium bg-brand-dark text-white" data-mode="pickup" onclick="setFulfillment('pickup')"><i class="fa-solid fa-store mr-1"></i>Pick up</button>
+                <button type="button" class="fulfillment-tab flex-1 py-2.5 font-medium bg-white text-gray-600" data-mode="delivery" onclick="setFulfillment('delivery')"><i class="fa-solid fa-truck mr-1"></i>Delivery</button>
+            </div>
+            <p class="fulfillment-note text-[11px] text-gray-500 mt-2">Pick up free — no delivery charge added to your total.</p>
+        </div>
+
         <!-- Cart Footer -->
         <div class="border-t border-gray-200 p-6 bg-gray-50">
+            <div id="cart-delivery" class="hidden flex justify-between items-center mb-2 text-brand-dark text-sm"><span>Delivery</span><span id="cart-delivery-value">GH₵ 100.00 ($12.50)</span></div>
             <div class="flex justify-between items-center mb-4 text-brand-dark font-medium text-lg">
-                <span>Subtotal</span>
+                <span>Total</span>
                 <span id="cart-total">GH₵ 0.00 ($0.00)</span>
             </div>
             <p class="text-sm text-gray-500 mb-3">Shipping &amp; taxes calculated at checkout.</p>
@@ -1570,6 +1581,15 @@
                         <div id="checkout-items" class="space-y-3 mb-4">
                             <!-- Rendered via JS -->
                         </div>
+                        <div id="checkout-fulfillment" class="mb-3">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Pick up or delivery</p>
+                            <div class="flex border border-gray-300 overflow-hidden text-xs uppercase tracking-wider">
+                                <button type="button" class="fulfillment-tab flex-1 py-2.5 font-medium bg-brand-dark text-white" data-mode="pickup" onclick="setFulfillment('pickup')"><i class="fa-solid fa-store mr-1"></i>Pick up</button>
+                                <button type="button" class="fulfillment-tab flex-1 py-2.5 font-medium bg-white text-gray-600" data-mode="delivery" onclick="setFulfillment('delivery')"><i class="fa-solid fa-truck mr-1"></i>Delivery</button>
+                            </div>
+                            <p class="fulfillment-note text-[11px] text-gray-500 mt-2">Pick up free — no delivery charge added to your total.</p>
+                        </div>
+                        <div id="checkout-delivery" class="hidden flex justify-between text-sm text-gray-600 mb-2"><span>Delivery</span><span id="checkout-delivery-value"></span></div>
                         <div id="checkout-fee" class="hidden flex justify-between text-sm text-gray-600 mb-2"><span>Processing fee</span><span id="checkout-fee-value"></span></div>
                         <div class="border-t border-gray-200 pt-4 flex justify-between font-medium text-brand-dark">
                             <span>Total</span>
@@ -1875,6 +1895,9 @@
                 <div>
                     <p class="text-sm font-medium text-brand-sea mb-2">Choose Adinkra symbol</p>
                     <div id="atc-symbols" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <p id="atc-description" class="text-xs text-gray-600 leading-relaxed"></p>
                 </div>
                 <p class="text-center"><button onclick="openDeliveryInfo(); return false;" class="plain-btn text-xs text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Deliver/Shipping Info:</button></p>
                 <button onclick="confirmAddToCart()" class="w-full bg-brand-dark text-white py-3 text-xs uppercase tracking-widest hover:bg-brand-sea transition-colors">Add to cart</button>
@@ -2469,11 +2492,38 @@
         }
 
         const PAYPAL_FEE_RATE = 0.01; // 1%: 50 GHS = 0.50 GHS
+        const DELIVERY_FEE = 100; // GH₵100 delivery to your location when "Delivery" is selected
+        let fulfillment = (function(){ try { return localStorage.getItem('wa_fulfillment') || 'pickup'; } catch (e) { return 'pickup'; } })();
         function currentPayment(){const r=document.querySelector('input[name="payment"]:checked');return r?r.value:'paystack';}
         function orderTotals(){
             const subtotal=cart.reduce((s,i)=>s+i.price*i.quantity,0);
             const fee=subtotal*PAYPAL_FEE_RATE;
-            return {subtotal,fee,total:subtotal+fee};
+            const deliveryFee=(cart.length>0 && fulfillment==='delivery')?DELIVERY_FEE:0;
+            return {subtotal,fee,deliveryFee,total:subtotal+fee+deliveryFee};
+        }
+        function setFulfillment(mode){
+            fulfillment = mode==='delivery' ? 'delivery' : 'pickup';
+            try { localStorage.setItem('wa_fulfillment', fulfillment); } catch (e) {}
+            renderFulfillmentTabs();
+            renderCart();
+            updateCheckoutFee();
+            const checkoutTotal = document.getElementById('checkout-total');
+            if (checkoutTotal) { const t=orderTotals(); checkoutTotal.innerText=formatPrice(t.total); }
+        }
+        function renderFulfillmentTabs(){
+            document.querySelectorAll('.fulfillment-tab').forEach(function(b){
+                const active = b.getAttribute('data-mode') === fulfillment;
+                b.classList.toggle('bg-brand-dark', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('bg-white', !active);
+                b.classList.toggle('text-gray-600', !active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            document.querySelectorAll('.fulfillment-note').forEach(function(n){
+                n.textContent = fulfillment==='delivery'
+                    ? 'Delivery to your location. GH₵' + DELIVERY_FEE + ' added to your total.'
+                    : 'Pick up free — no delivery charge added to your total.';
+            });
         }
         function updateCheckoutFee(){
             const box=document.getElementById('checkout-fee'); const val=document.getElementById('checkout-fee-value'); const totalEl=document.getElementById('checkout-total');
@@ -2481,7 +2531,14 @@
             const t=orderTotals();
             box.classList.toggle('hidden',t.fee<=0);
             if(val)val.innerText=formatPrice(t.fee);
+            const dbox=document.getElementById('checkout-delivery'); const dval=document.getElementById('checkout-delivery-value');
+            if(dbox) dbox.classList.toggle('hidden',t.deliveryFee<=0);
+            if(dval) dval.innerText=formatPrice(t.deliveryFee);
+            const cd=document.getElementById('cart-delivery'); const cdv=document.getElementById('cart-delivery-value');
+            if(cd) cd.classList.toggle('hidden',t.deliveryFee<=0);
+            if(cdv) cdv.innerText=formatPrice(t.deliveryFee);
             totalEl.innerText=formatPrice(t.total);
+            renderFulfillmentTabs();
         }
         function prefillCheckoutFromAccount() {
             let account = null;
@@ -2519,6 +2576,7 @@
             const t = orderTotals();
             totalEl.innerText = formatPrice(t.total);
             updateCheckoutFee();
+            renderFulfillmentTabs();
         }
 
         function loadPaystack(){
@@ -2563,7 +2621,7 @@
                 address: (val('co-address') + ', ' + val('co-city')).replace(/^, /, '')
             };
             const snapshot = cart.map(i => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity, image: i.image, symbol: i.symbol, color: i.color, size: i.size, kidAge: i.kidAge || '', kidHeight: i.kidHeight || '', kidSex: i.kidSex || '' }));
-            const pending = { method, total, orderId, fee: totals.fee, customer, snapshot, guest: !account };
+            const pending = { method, total, orderId, fee: totals.fee, deliveryFee: totals.deliveryFee, fulfillment, customer, snapshot, guest: !account };
             localStorage.setItem('wa_pending_order', JSON.stringify(pending));
 
             if (method === 'paystack') {
@@ -2594,7 +2652,7 @@
                 address: (val('co-address') + ', ' + val('co-city')).replace(/^, /, '')
             };
             const snapshot = pending ? pending.snapshot : cart.map(i => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity, image: i.image, symbol: i.symbol, color: i.color, size: i.size, kidAge: i.kidAge || '', kidHeight: i.kidHeight || '', kidSex: i.kidSex || '' }));
-            const order = { id: orderId, date: new Date().toLocaleString(), method, total, fee, items: snapshot, customer, guest: pending ? pending.guest : !account };
+            const order = { id: orderId, date: new Date().toLocaleString(), method, total, fee, fulfillment: pending ? pending.fulfillment : fulfillment, deliveryFee: pending ? (pending.deliveryFee || 0) : (fulfillment === 'delivery' ? DELIVERY_FEE : 0), items: snapshot, customer, guest: pending ? pending.guest : !account };
             const orders = JSON.parse(getStored('wa_orders') || '[]');
             orders.unshift(order);
             setStored('wa_orders', JSON.stringify(orders));
@@ -2635,6 +2693,8 @@
                 action: 'add', order_id: orderId,
                 customer: customer.name, email: customer.email, phone: customer.phone,
                 total: total, method: method, guest: !account,
+                fulfillment: pending ? pending.fulfillment : fulfillment,
+                delivery_fee: pending ? (pending.deliveryFee || 0) : (fulfillment === 'delivery' ? DELIVERY_FEE : 0),
                 items: snapshot.map(i => ({ name: i.name, quantity: i.quantity, price: i.price, image: i.image, size: i.size || '', color: i.color || '', symbol: i.symbol || '', kidAge: i.kidAge || '', kidHeight: i.kidHeight || '', kidSex: i.kidSex || '' }))
             });
 
@@ -2995,6 +3055,8 @@
             document.getElementById('atc-image').src = product.image || '';
             document.getElementById('atc-name').textContent = product.name;
             document.getElementById('atc-price').textContent = formatPrice(product.price);
+            const atcDesc = document.getElementById('atc-description');
+            if (atcDesc) atcDesc.textContent = product.description || 'Handcrafted in Ghana and finished with an authentic Adinkra motif, this piece carries a symbol that has spoken for generations. More than fabric, it is wearable history — designed to celebrate African excellence wherever you go.';
             const sizeBox = document.getElementById('atc-sizes');
             let sizeHtml = '';
             if (isKids) {
@@ -3132,6 +3194,8 @@
                     </div>
                 `;
                 totalEl.innerText = formatPrice(0);
+                const dboxEmpty = document.getElementById('cart-delivery'); if (dboxEmpty) dboxEmpty.classList.add('hidden');
+                renderFulfillmentTabs();
                 return;
             }
 
@@ -3158,8 +3222,15 @@
                 </div>
             `).join('');
 
-            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const deliveryFee = fulfillment === 'delivery' ? DELIVERY_FEE : 0;
+            const total = subtotal + deliveryFee;
             totalEl.innerText = formatPrice(total);
+            const dbox = document.getElementById('cart-delivery');
+            const dval = document.getElementById('cart-delivery-value');
+            if (dbox) dbox.classList.toggle('hidden', deliveryFee <= 0);
+            if (dval) dval.innerText = formatPrice(deliveryFee);
+            renderFulfillmentTabs();
         }
 
         // --- QUANTITY INPUTS ON PRODUCT PAGE ---
