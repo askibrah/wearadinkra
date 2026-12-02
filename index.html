@@ -894,7 +894,7 @@
                 <button onclick="toggleAuthMode()" class="plain-btn text-brand-sea underline hover:text-brand-dark ml-1" id="auth-toggle-btn">Sign up</button>
             </p>
             <p class="text-center mt-2">
-                <button id="forgot-toggle" onclick="toggleForgot()" class="plain-btn text-xs text-brand-sea underline hover:text-brand-dark">Forgot password?</button>
+                <button id="forgot-toggle" onclick="toggleForgot()" class="hidden plain-btn text-xs text-brand-sea underline hover:text-brand-dark">Forgot password?</button>
             </p>
             <p id="forgot-signin" class="hidden text-center mt-4">
                 <button onclick="toggleForgot()" class="plain-btn text-sm font-medium text-brand-sea underline hover:text-brand-dark">← Back to Sign In</button>
@@ -3518,7 +3518,7 @@
             const switchRow = document.getElementById('auth-switch-row');
             if (switchRow) switchRow.classList.toggle('hidden', open);
             const forgotToggle = document.getElementById('forgot-toggle');
-            if (forgotToggle) forgotToggle.classList.toggle('hidden', open);
+            if (forgotToggle) forgotToggle.classList.add('hidden');
         }
         function applyAuthMode() {
             setOtpPanel(false);
@@ -3553,7 +3553,7 @@
                 toggleBtn.innerText = 'Sign up';
                 const sb = document.getElementById('social-auth-block'); if (sb) sb.classList.remove('hidden');
                 const sd = document.getElementById('social-divider'); if (sd) sd.classList.remove('hidden');
-                const ft = document.getElementById('forgot-toggle'); if (ft) ft.classList.remove('hidden');
+                const ft = document.getElementById('forgot-toggle'); if (ft) ft.classList.add('hidden');
             }
         }
         function toggleAuthMode() {

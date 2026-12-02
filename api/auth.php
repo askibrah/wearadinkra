@@ -57,8 +57,9 @@ function wa_generate_otp(PDO $pdo, int $userId, string $channel, ?int $ttl = nul
 {
     $otp = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     $ttl = $ttl ?? OTP_TTL;
-    $stmt = $pdo->prepare('UPDATE otp_codes SET used_at = ? WHERE user_id = ? AND channel = ? AND used_at IS NULL');
-    $stmt->execute([wa_now(), $userId, $channel]);
+    // Remove any previous unused code for this channel before issuing a new one.
+    $stmt = $pdo->prepare('DELETE FROM otp_codes WHERE user_id = ? AND channel = ?');
+    $stmt->execute([$userId, $channel]);
     $stmt = $pdo->prepare('INSERT INTO otp_codes (user_id, channel, code_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)');
     $stmt->execute([$userId, $channel, password_hash($otp, PASSWORD_DEFAULT), time() + $ttl, wa_now()]);
     return $otp;
@@ -66,22 +67,27 @@ function wa_generate_otp(PDO $pdo, int $userId, string $channel, ?int $ttl = nul
 
 function wa_verify_otp_row(PDO $pdo, int $userId, string $otp, string $channel): bool
 {
+    // Expired codes are removed, not just ignored.
+    $stmt = $pdo->prepare('DELETE FROM otp_codes WHERE expires_at < ?');
+    $stmt->execute([time()]);
     $stmt = $pdo->prepare('SELECT * FROM otp_codes WHERE user_id = ? AND channel = ? AND used_at IS NULL AND expires_at >= ? ORDER BY id DESC LIMIT 1');
     $stmt->execute([$userId, $channel, time()]);
     $row = $stmt->fetch();
     if (!$row || !password_verify($otp, $row['code_hash'])) return false;
-    $stmt = $pdo->prepare('UPDATE otp_codes SET used_at = ? WHERE id = ?');
-    $stmt->execute([wa_now(), (int)$row['id']]);
+    // Once verified, delete the code from the database.
+    $stmt = $pdo->prepare('DELETE FROM otp_codes WHERE id = ?');
+    $stmt->execute([(int)$row['id']]);
     return true;
 }
 
 function wa_issue_activation(PDO $pdo, int $userId): string
 {
     $token = bin2hex(random_bytes(32));
-    $stmt = $pdo->prepare('UPDATE activation_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL');
-    $stmt->execute([wa_now(), $userId]);
+    // Remove any previous unused link before issuing a new one; activation link expires with OTP.
+    $stmt = $pdo->prepare('DELETE FROM activation_tokens WHERE user_id = ?');
+    $stmt->execute([$userId]);
     $stmt = $pdo->prepare('INSERT INTO activation_tokens (user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?)');
-    $stmt->execute([$userId, hash('sha256', $token), time() + ACTIVATION_TTL, wa_now()]);
+    $stmt->execute([$userId, hash('sha256', $token), time() + OTP_TTL, wa_now()]);
     return $token;
 }
 
@@ -95,10 +101,11 @@ function wa_activate_user(PDO $pdo, int $userId): void
     $now = wa_now();
     $stmt = $pdo->prepare('UPDATE users SET status = "active", activated_at = ?, email_verified_at = COALESCE(email_verified_at, ?), phone_verified_at = COALESCE(phone_verified_at, ?) WHERE id = ?');
     $stmt->execute([$now, $now, $now, $userId]);
-    $stmt = $pdo->prepare('UPDATE activation_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL');
-    $stmt->execute([$now, $userId]);
-    $stmt = $pdo->prepare('UPDATE otp_codes SET used_at = ? WHERE user_id = ? AND used_at IS NULL');
-    $stmt->execute([$now, $userId]);
+    // Once activation succeeds, delete both token types from the database.
+    $stmt = $pdo->prepare('DELETE FROM activation_tokens WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    $stmt = $pdo->prepare('DELETE FROM otp_codes WHERE user_id = ?');
+    $stmt->execute([$userId]);
     wa_clear_attempts($pdo, 'user:' . $userId);
 }
 
@@ -198,9 +205,7 @@ switch ($action) {
         $response = [
             'ok' => true,
             'mail_sent' => $mailOk,
-            'message' => $mailOk
-                ? 'Account created. We sent a verification code and an activation link to your email.'
-                : 'Account created, but the email could not be sent. Try resending from the verification panel.',
+            'message' => 'We have sent wearadinkra OTP verification code and an activation link to your phone and email. Check your phone and email',
             'user_id' => $userId,
             'email' => $email,
         ];
@@ -227,12 +232,19 @@ switch ($action) {
     case 'activate':
         $token = (string)($input['token'] ?? '');
         if ($token === '') wa_json(['ok' => false, 'message' => 'Missing activation token.'], 422);
+        // Purge expired activation links.
+        $pdo->prepare('DELETE FROM activation_tokens WHERE expires_at < ?')->execute([time()]);
         $stmt = $pdo->prepare('SELECT t.*, u.status AS user_status FROM activation_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? ORDER BY t.id DESC LIMIT 1');
         $stmt->execute([hash('sha256', $token)]);
         $row = $stmt->fetch();
         if (!$row) wa_json(['ok' => false, 'message' => 'This activation link is invalid or has expired.'], 410);
         if ($row['user_status'] === 'active') wa_json(['ok' => true, 'activated' => true, 'message' => 'Account is already active. You can log in.']);
-        if (!empty($row['used_at']) || (int)$row['expires_at'] < time()) wa_json(['ok' => false, 'message' => 'This activation link is invalid or has expired.'], 410);
+        if (!empty($row['used_at'])) wa_json(['ok' => false, 'message' => 'This activation link is invalid or has expired.'], 410);
+        if ((int)$row['expires_at'] < time()) {
+            // Expired activation links are removed.
+            $pdo->prepare('DELETE FROM activation_tokens WHERE id = ?')->execute([(int)$row['id']]);
+            wa_json(['ok' => false, 'message' => 'This activation link is invalid or has expired.'], 410);
+        }
 
         wa_activate_user($pdo, (int)$row['user_id']);
         wa_json(['ok' => true, 'activated' => true, 'message' => 'Account activated. You can now log in.']);

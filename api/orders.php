@@ -16,9 +16,13 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS store_orders (
     status VARCHAR(30) NOT NULL DEFAULT "processing",
     guest TINYINT(1) NOT NULL DEFAULT 1,
     is_new TINYINT(1) NOT NULL DEFAULT 1,
+    fulfillment VARCHAR(20) NOT NULL DEFAULT "pickup",
+    delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
 try { $pdo->exec('ALTER TABLE store_orders ADD COLUMN guest TINYINT(1) NOT NULL DEFAULT 1'); } catch (Exception $e) { /* column exists */ }
+try { $pdo->exec('ALTER TABLE store_orders ADD COLUMN fulfillment VARCHAR(20) NOT NULL DEFAULT "pickup"'); } catch (Exception $e) { /* column exists */ }
+try { $pdo->exec('ALTER TABLE store_orders ADD COLUMN delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 0'); } catch (Exception $e) { /* column exists */ }
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $input = wa_input();
@@ -80,7 +84,7 @@ if ($action === 'status' && $method === 'POST') {
         if ($status === 'shipped') {
             $customerPhone = trim((string)($before['phone'] ?? ''));
             if ($customerPhone !== '' && !str_starts_with($customerPhone, '+000')) {
-                wa_send_sms($customerPhone, 'Wear Adinkra: order ' . $orderId . ' has been shipped. It is on its way to you. Thank you!');
+                wa_send_sms($customerPhone, 'Wearadinkra: order ' . $orderId . ' has been shipped. It is on its way to you. Thank you!');
             }
         }
     }
@@ -120,14 +124,16 @@ $orderId = trim((string)($input['order_id'] ?? ''));
 $total = (float)($input['total'] ?? 0);
 if ($orderId === '' || $total <= 0) wa_json(['ok' => false, 'message' => 'Invalid order.'], 422);
 $items = is_array($input['items'] ?? null) ? json_encode($input['items']) : (string)($input['items'] ?? '[]');
-$stmt = $pdo->prepare('INSERT INTO store_orders (order_id, customer, email, phone, total, method, items, guest, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
+$stmt = $pdo->prepare('INSERT INTO store_orders (order_id, customer, email, phone, total, method, items, guest, fulfillment, delivery_fee, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
     ON DUPLICATE KEY UPDATE order_id = order_id');
 $customer = mb_substr(trim((string)($input['customer'] ?? 'Customer')), 0, 190);
 $email = mb_substr(trim((string)($input['email'] ?? '')), 0, 190);
 $phone = mb_substr(trim((string)($input['phone'] ?? '')), 0, 40);
 $methodName = mb_substr(trim((string)($input['method'] ?? '')), 0, 40);
 $guest = !empty($input['guest']) ? 1 : 0;
-$stmt->execute([$orderId, $customer, $email, $phone, $total, $methodName, $items, $guest]);
+$fulfillment = ($input['fulfillment'] ?? 'pickup') === 'delivery' ? 'delivery' : 'pickup';
+$deliveryFee = (float)($input['delivery_fee'] ?? 0);
+$stmt->execute([$orderId, $customer, $email, $phone, $total, $methodName, $items, $guest, $fulfillment, $deliveryFee]);
 
 // Notify admin(s) by email and SMS
 try {
@@ -152,7 +158,7 @@ try {
     }
     $admins = $pdo->query("SELECT email, phone, name FROM admins WHERE status = 'active'")->fetchAll();
     $briefItems = strlen($itemList) > 110 ? substr($itemList, 0, 107) . '...' : $itemList;
-    $smsMsg = 'Wear Adinkra: New order ' . $orderId . ' from ' . $customer . '. Total GH₵ ' . number_format($total, 2) . '. ' . strtoupper($methodName) . '. Items: ' . $briefItems;
+    $smsMsg = 'Wearadinkra: New order ' . $orderId . ' from ' . $customer . '. Total GH₵ ' . number_format($total, 2) . '. ' . strtoupper($methodName) . '. Items: ' . $briefItems;
     foreach ($admins as $a) {
         $adminEmail = trim((string)($a['email'] ?? ''));
         $adminPhone = trim((string)($a['phone'] ?? ''));
