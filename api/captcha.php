@@ -8,4 +8,4 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') wa_json(['ok' => false, 'me
 $a = random_int(1, 9);
 $b = random_int(1, 9);
 $_SESSION['wa_captcha_answer'] = (string)($a + $b);
-wa_json(['ok' => true, 'question' => 'What is ' . $a . ' + ' . $b . '?']);
+wa_json(['ok' => true, 'question' => $a . ' + ' . $b . ' ?']);

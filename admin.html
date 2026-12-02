@@ -944,7 +944,7 @@ let editingId=null;
     const CATEGORY_SIZE_LABELS = {
         adult: 'Adult',
         girls: 'Boys/Girls Young',
-        boys: 'Kimono Ladies Free Wear/Male Casual Wear'
+        boys: 'Kimono Ladies Free Wear'
     };
     function renderCategorySizeOptions() {
         const box = document.getElementById('cat-sizes-box');
@@ -1652,6 +1652,52 @@ boot();
   function schedule(){ if(scheduled) return; scheduled=true; requestAnimationFrame(function(){ scheduled=false; labelTables(); }); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',labelTables); else labelTables();
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+/* Global rename: "product" -> "garment", brand variants -> "wearadinkra". */
+(function(){
+    function renameText(s){
+        return String(s)
+            .replace(/\bWear\s+Adinkra\b/gi, 'wearadinkra')
+            .replace(/\bWearadinkra\b/g, 'wearadinkra')
+            .replace(/\bWEARADINKRA\b/g, 'wearadinkra')
+            .replace(/\bWEAR\s+ADINKRA\b/g, 'wearadinkra')
+            .replace(/\bProducts\b/g, 'Garments')
+            .replace(/\bproducts\b/g, 'garments')
+            .replace(/\bPRODUCTS\b/g, 'GARMENTS')
+            .replace(/\bProduct\b/g, 'Garment')
+            .replace(/\bPRODUCT\b/g, 'GARMENT')
+            .replace(/\bproduct\b/g, 'garment');
+    }
+    function renameEl(el){
+        if (!el) return;
+        if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+        ['alt','title','aria-label','placeholder'].forEach(function(attr){
+            if (el.hasAttribute && el.hasAttribute(attr)) {
+                var renamedAttr = renameText(el.getAttribute(attr));
+                if (el.getAttribute(attr) !== renamedAttr) el.setAttribute(attr, renamedAttr);
+            }
+        });
+    }
+    function walk(root){
+        if (!root) return;
+        renameEl(root);
+        if (root.nodeType === 3) { var renamedRoot = renameText(root.nodeValue); if (root.nodeValue !== renamedRoot) root.nodeValue = renamedRoot; return; }
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var node; var nodes=[];
+        while ((node = walker.nextNode())) {
+            if (node.parentElement && (node.parentElement.tagName === 'SCRIPT' || node.parentElement.tagName === 'STYLE')) continue;
+            nodes.push(node);
+        }
+        nodes.forEach(function(n){ var renamed = renameText(n.nodeValue); if (n.nodeValue !== renamed) n.nodeValue = renamed; });
+        if (root.querySelectorAll) root.querySelectorAll('*').forEach(renameEl);
+    }
+    function apply(){ document.title = renameText(document.title); walk(document.body); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+    var scheduled=false;
+    new MutationObserver(function(){ if(scheduled) return; scheduled=true; requestAnimationFrame(function(){ scheduled=false; apply(); }); })
+        .observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
