@@ -3188,7 +3188,15 @@
         function addCurrentProductToCart() {
             if (currentProductId) {
                 const qty = parseInt(document.getElementById('detail-qty').value) || 1;
-                addToCart(currentProductId, qty);
+                const choice = {
+                    symbol: selectedSymbol || '',
+                    color: selectedColor || 'White',
+                    size: selectedSize || 'M',
+                    kidAge: (selectedKid && selectedKid.age) || '',
+                    kidSex: (selectedKid && selectedKid.sex) || ''
+                };
+                // Add straight to cart without showing the add-to-cart modal.
+                addToCartNow(currentProductId, qty, choice);
             }
         }
 
