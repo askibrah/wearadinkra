@@ -739,7 +739,8 @@
                 <span id="cart-total">GH₵ 0.00 ($0.00)</span>
             </div>
             <p class="text-sm text-gray-500 mb-3">Shipping &amp; taxes calculated at checkout.</p>
-            <p class="mb-6 text-center"><button onclick="openDeliveryInfo(); return false;" class="plain-btn text-xs text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Deliver/Shipping Info:</button></p>
+            <p class="text-center"><button onclick="openDeliveryInfo(); return false;" class="plain-btn text-xs text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Deliver/Shipping Info:</button></p>
+            <p class="mb-6 text-center mt-2"><button onclick="openLocalShipping(); return false;" class="plain-btn text-xs text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Local Shipping</button></p>
             <button onclick="toggleCart(); showPage('checkout')" class="w-full bg-brand-sea text-white font-medium tracking-widest uppercase hover:bg-brand-dark transition-colors duration-300 py-4">
                 Checkout
             </button>
@@ -1942,6 +1943,31 @@
                 <div class="text-center border-t border-gray-200 pt-5">
                     <p class="font-medium text-brand-dark">Thank you for choosing Wear Adinkra.</p>
                     <p class="text-xs text-gray-500 italic mt-1">Wear Your Identity. Wear Your Culture. Wearadinkra.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Local Shipping modal -->
+    <div id="local-shipping-modal" class="fixed inset-0 bg-black/70 z-[98] hidden items-center justify-center p-3 sm:p-6" onclick="if(event.target.id==='local-shipping-modal') closeLocalShipping()">
+        <div class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 z-20 flex justify-between items-center px-7 py-5 bg-brand-dark text-white">
+                <h2 class="font-serif text-2xl">Local Shipping</h2>
+                <button onclick="closeLocalShipping()" class="text-white/80 hover:text-white text-2xl" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-7 text-sm text-gray-700 leading-relaxed space-y-6">
+                <div class="text-center">
+                    <h3 class="font-brand text-2xl tracking-widest text-brand-dark">WEARADINKRA</h3>
+                    <p class="text-xs uppercase tracking-[0.25em] text-brand-sea mt-1">Delivery &amp; Shipping Information</p>
+                </div>
+                <p>At <strong>Wearadinkra</strong>, we are committed to ensuring your custom fashion orders reach you conveniently and safely. Please review our delivery options and shipping information before placing your order.</p>
+                <div>
+                    <h4 class="font-semibold text-brand-dark text-base mb-2">🇬🇭 Domestic delivery – within Ghana</h4>
+                    <p class="mb-2">Customers within Ghana can choose from the following delivery options:</p>
+                    <ul class="list-disc pl-5 space-y-3">
+                        <li><strong>Parcel Station Delivery</strong> — A delivery fee of <strong>GHS 100</strong> applies. The fee covers delivery to the designated parcel station. The GHS 100 fee does <strong>not</strong> include any additional bus transit fare; where applicable, bus transportation charges are paid separately by the customer.</li>
+                        <li><strong>Store Pickup – FREE</strong> — Customers can collect their orders directly from our store at no additional cost. No delivery or pickup fee applies.</li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -4960,6 +4986,14 @@
         }
         function closeDeliveryInfo() {
             const m = document.getElementById('delivery-info-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        function openLocalShipping() {
+            const m = document.getElementById('local-shipping-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+        function closeLocalShipping() {
+            const m = document.getElementById('local-shipping-modal');
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
         }
         function showSelectedSymbolStory() {
