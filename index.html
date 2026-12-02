@@ -476,7 +476,8 @@
             border-color: #1C5D99 !important;
         }
         /* Promo close stays a complete circle despite the global square-button rule */
-        #promo-modal .promo-close { border-radius: 9999px !important; }
+        #promo-modal .promo-card { overflow: visible !important; }
+        #promo-modal .promo-close { border-radius: 9999px !important; top:0 !important; right:0 !important; margin:0 !important; box-sizing:border-box; line-height:1; z-index:50 !important; }
         /* Hero "Our Story" changes to sea blue on hover */
         #hero-story-btn:hover {
             background-color: #1C5D99 !important;
@@ -1727,7 +1728,7 @@
     <div id="promo-modal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4">
         <div class="absolute inset-0 bg-brand-dark/70 backdrop-blur-sm" onclick="closePromoModal()"></div>
         <div class="promo-card relative w-full max-w-[240px] text-white text-center overflow-hidden" style="background:linear-gradient(145deg,#1C5D99 0%,#0B132B 70%)">
-            <button type="button" onclick="closePromoModal()" class="promo-close absolute -top-3 -right-3 w-9 h-9 bg-brand-dark hover:bg-brand-sea text-white flex items-center justify-center z-20 text-sm p-0 leading-none shrink-0 shadow-lg" aria-label="Close promotion"><i class="fa-solid fa-xmark pointer-events-none"></i></button>
+            <button type="button" onclick="closePromoModal()" class="promo-close absolute top-0 right-0 w-9 h-9 bg-brand-dark hover:bg-brand-sea text-white flex items-center justify-center z-20 text-sm p-0 leading-none shrink-0 shadow-lg" aria-label="Close promotion"><i class="fa-solid fa-xmark pointer-events-none"></i></button>
             <i class="fa-solid fa-gift absolute top-3 left-3 text-brand-light text-base opacity-80"></i>
             <i class="fa-solid fa-star absolute bottom-4 right-3 text-brand-light text-sm opacity-70"></i>
             <div id="promo-adinkra-bg" class="absolute inset-0 overflow-hidden pointer-events-none opacity-25" aria-hidden="true"></div>
@@ -1909,7 +1910,10 @@
                 <div>
                     <p id="atc-description" class="text-xs text-gray-600 leading-relaxed"></p>
                 </div>
-                <p class="text-center"><button onclick="openDeliveryInfo(); return false;" class="plain-btn text-xs font-bold text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Worldwide Shipping Info</button></p>
+                <div class="flex justify-between items-center gap-2 flex-wrap">
+                    <button onclick="openLocalShipping(); return false;" class="plain-btn text-xs font-bold text-orange-600 underline hover:text-orange-700 text-left"><i class="fa-solid fa-circle-info mr-1"></i>Local Shipping</button>
+                    <button onclick="openDeliveryInfo(); return false;" class="plain-btn text-xs font-bold text-orange-600 underline hover:text-orange-700 text-right"><i class="fa-solid fa-circle-info mr-1"></i>Worldwide Shipping Info</button>
+                </div>
                 <button onclick="confirmAddToCart()" class="w-full bg-brand-dark text-white py-3 text-xs uppercase tracking-widest hover:bg-brand-sea transition-colors">Add to cart</button>
             </div>
         </div>
