@@ -1399,8 +1399,8 @@
 
                     <!-- Product Details -->
                     <div class="flex flex-col">
-                        <h1 id="product-title" class="font-serif text-[15px] md:text-4xl text-brand-dark mb-2"></h1>
-                        <p id="product-price" class="text-[12px] md:text-2xl text-gray-700 mb-6"></p>
+                        <h1 id="product-title" class="font-serif text-[22px] md:text-4xl text-brand-dark mb-2"></h1>
+                        <p id="product-price" class="text-[18px] md:text-2xl text-[#0B132B] font-semibold mb-6"></p>
                         
                         <div class="mb-6 hidden md:block">
                             <h3 class="text-sm font-medium text-gray-900 mb-3">Pick your prefered colour</h3>
@@ -2959,7 +2959,7 @@
                 mediaItems.slice(thumbOffset, thumbOffset + THUMBS_PER_VIEW).forEach(item => {
                     const el = document.createElement('div');
                     const active = item.type === 'video' ? activeKey === 'video' : item.src === activeKey;
-                    el.className = (item.type === 'video' ? 'bg-brand-dark' : 'bg-gray-100') + ' aspect-square w-20 sm:w-24 lg:w-20 flex-shrink-0 cursor-pointer border-2 ' + (active ? 'border-brand-dark' : 'border-transparent') + ' hover:border-brand-light transition-colors relative';
+                    el.className = (item.type === 'video' ? 'bg-brand-dark' : 'bg-gray-100') + ' aspect-square w-10 sm:w-12 lg:w-20 flex-shrink-0 cursor-pointer border-2 ' + (active ? 'border-brand-dark' : 'border-transparent') + ' hover:border-brand-light transition-colors relative';
                     if (item.type === 'video') {
                         const isTikTok = /tiktok\.com/i.test(videoUrl);
                         const isYouTube = /youtube\.com|youtu\.be/i.test(videoUrl);
@@ -2975,7 +2975,7 @@
                 if (mediaItems.length > THUMBS_PER_VIEW) {
                     const more = document.createElement('button');
                     more.type = 'button';
-                    more.className = 'w-20 sm:w-24 lg:w-20 aspect-square flex-shrink-0 border-2 border-gray-300 flex flex-col items-center justify-center gap-1 text-[9px] uppercase tracking-wider text-brand-sea hover:border-brand-dark hover:bg-gray-50';
+                    more.className = 'w-10 sm:w-12 lg:w-20 aspect-square flex-shrink-0 border-2 border-gray-300 flex flex-col items-center justify-center gap-1 text-[9px] uppercase tracking-wider text-brand-sea hover:border-brand-dark hover:bg-gray-50';
                     more.setAttribute('aria-label', 'Show more images');
                     more.innerHTML = '<i class="fa-solid fa-chevron-right lg:hidden"></i><i class="fa-solid fa-chevron-down hidden lg:block"></i><span>More</span>';
                     more.onclick = () => { thumbOffset = (thumbOffset + THUMBS_PER_VIEW) % mediaItems.length; renderThumbs(); };
