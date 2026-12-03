@@ -2913,76 +2913,107 @@
                 b.classList.toggle('ring-offset-2', on);
             });
 
-            // Gallery (AliExpress style) — video first, then images
+            // Gallery — show four thumbnails at a time, with an arrow for the rest.
             const imgs = product.images && product.images.length ? product.images : (product.image ? [product.image] : []);
             const mainImg = document.getElementById('product-main-img');
             const mainVid = document.getElementById('product-main-video');
             const embed = document.getElementById('product-video-embed');
             const thumbs = document.getElementById('product-thumbs');
+            const videoUrl = (product.video || '').trim();
+            const mediaItems = [];
+            if (videoUrl) mediaItems.push({ type: 'video' });
+            imgs.forEach(src => mediaItems.push({ type: 'image', src }));
+            const THUMBS_PER_VIEW = 4;
+            let thumbOffset = 0;
             thumbs.innerHTML = '';
             if (embed) { embed.innerHTML = ''; embed.classList.add('hidden'); }
             mainImg.classList.add('hidden');
             mainVid.classList.add('hidden');
             mainVid.pause();
 
-            function selectThumb(el) {
-                thumbs.querySelectorAll('div').forEach(d => { d.classList.remove('border-brand-dark'); d.classList.add('border-transparent'); });
-                el.classList.remove('border-transparent'); el.classList.add('border-brand-dark');
-            }
-
-            const videoUrl = (product.video || '').trim();
-            if (videoUrl) {
+            function openVideo() {
                 const isYouTube = /youtube\.com|youtu\.be/i.test(videoUrl);
                 const isTikTok = /tiktok\.com/i.test(videoUrl);
-                const vdiv = document.createElement('div');
-                vdiv.className = 'bg-brand-dark aspect-square w-20 sm:w-24 lg:w-20 flex-shrink-0 cursor-pointer border-2 border-brand-dark relative';
-                vdiv.innerHTML = '<div class="w-full h-full flex items-center justify-center"><i class="fa-brands ' + (isTikTok ? 'fa-tiktok' : isYouTube ? 'fa-youtube' : 'fa-play') + ' text-white text-2xl"></i></div><span class="absolute bottom-1 left-0 right-0 text-center text-[8px] text-white uppercase tracking-wider">Video</span>';
-                vdiv.onclick = function () {
-                    selectThumb(vdiv);
-                    mainImg.classList.add('hidden');
-                    mainVid.classList.add('hidden');
-                    mainVid.pause();
-                    if (isYouTube || !isTikTok) {
-                        let src = videoUrl;
-                        if (isYouTube) {
-                            let vid = '';
-                            const m = videoUrl.match(/(?:v=|youtu\.be\/)([\w-]{6,})/);
-                            if (m) vid = m[1];
-                            src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0';
-                        }
-                        if (embed) { embed.innerHTML = '<iframe src="' + src + '" class="w-full h-full" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Product video"></iframe>'; embed.classList.remove('hidden'); }
-                    } else {
-                        // TikTok embeds require a video ID; fall back to a clear link poster.
-                        const m = videoUrl.match(/\/video\/(\d+)/);
-                        if (m && embed) {
-                            embed.innerHTML = '<iframe src="https://www.tiktok.com/embed/v3/' + m[1] + '" class="w-full h-full" allow="autoplay; encrypted-media" allowfullscreen title="Product video"></iframe>';
-                            embed.classList.remove('hidden');
-                        } else if (embed) {
-                            embed.innerHTML = '<div class="w-full h-full flex flex-col items-center justify-center bg-brand-dark text-white gap-3"><i class="fa-brands fa-tiktok text-5xl"></i><a href="' + videoUrl + '" target="_blank" rel="noopener" class="bg-white text-brand-dark px-5 py-2 text-xs uppercase tracking-widest">Watch on TikTok</a></div>';
-                            embed.classList.remove('hidden');
-                        }
+                mainImg.classList.add('hidden');
+                mainVid.classList.add('hidden');
+                mainVid.pause();
+                if (isYouTube || !isTikTok) {
+                    let src = videoUrl;
+                    if (isYouTube) {
+                        let vid = '';
+                        const m = videoUrl.match(/(?:v=|youtu\.be\/)([\w-]{6,})/);
+                        if (m) vid = m[1];
+                        src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0';
                     }
-                };
-                thumbs.appendChild(vdiv);
-                vdiv.click(); // show the video first
+                    if (embed) { embed.innerHTML = '<iframe src="' + src + '" class="w-full h-full" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Product video"></iframe>'; embed.classList.remove('hidden'); }
+                } else {
+                    const m = videoUrl.match(/\/video\/(\d+)/);
+                    if (m && embed) {
+                        embed.innerHTML = '<iframe src="https://www.tiktok.com/embed/v3/' + m[1] + '" class="w-full h-full" allow="autoplay; encrypted-media" allowfullscreen title="Product video"></iframe>';
+                        embed.classList.remove('hidden');
+                    } else if (embed) {
+                        embed.innerHTML = '<div class="w-full h-full flex flex-col items-center justify-center bg-brand-dark text-white gap-3"><i class="fa-brands fa-tiktok text-5xl"></i><a href="' + videoUrl + '" target="_blank" rel="noopener" class="bg-white text-brand-dark px-5 py-2 text-xs uppercase tracking-widest">Watch on TikTok</a></div>';
+                        embed.classList.remove('hidden');
+                    }
+                }
+                renderThumbs();
             }
 
-            imgs.forEach((src, i) => {
-                const div = document.createElement('div');
-                div.className = 'bg-gray-100 aspect-square w-20 sm:w-24 lg:w-20 flex-shrink-0 cursor-pointer border-2 ' + (videoUrl ? 'border-transparent' : (i === 0 ? 'border-brand-dark' : 'border-transparent')) + ' hover:border-brand-light transition-colors';
-                div.dataset.src = src;
-                div.innerHTML = '<img src="' + escapeHtml(src) + '" alt="Product image" class="w-full h-full object-contain object-center p-1">';
-                div.onclick = function () {
-                    if (embed) { embed.innerHTML = ''; embed.classList.add('hidden'); }
-                    mainVid.classList.add('hidden'); mainVid.pause();
-                    mainImg.src = src;
-                    mainImg.classList.remove('hidden');
-                    selectThumb(div);
-                };
-                thumbs.appendChild(div);
-                if (!videoUrl && i === 0) mainImg.src = src;
-            });
-            if (!videoUrl && imgs.length) mainImg.classList.remove('hidden');
+            function showImage(src) {
+                if (embed) { embed.innerHTML = ''; embed.classList.add('hidden'); }
+                mainVid.classList.add('hidden'); mainVid.pause();
+                mainImg.src = src;
+                mainImg.classList.remove('hidden');
+                renderThumbs();
+            }
+
+            function renderThumbs() {
+                thumbs.innerHTML = '';
+                const activeKey = mainImg.classList.contains('hidden') ? 'video' : mainImg.getAttribute('src');
+                mediaItems.slice(thumbOffset, thumbOffset + THUMBS_PER_VIEW).forEach(item => {
+                    const el = document.createElement('div');
+                    const active = item.type === 'video' ? activeKey === 'video' : item.src === activeKey;
+                    el.className = (item.type === 'video' ? 'bg-brand-dark' : 'bg-gray-100') + ' aspect-square w-20 sm:w-24 lg:w-20 flex-shrink-0 cursor-pointer border-2 ' + (active ? 'border-brand-dark' : 'border-transparent') + ' hover:border-brand-light transition-colors relative';
+                    if (item.type === 'video') {
+                        const isTikTok = /tiktok\.com/i.test(videoUrl);
+                        const isYouTube = /youtube\.com|youtu\.be/i.test(videoUrl);
+                        el.innerHTML = '<div class="w-full h-full flex items-center justify-center"><i class="fa-brands ' + (isTikTok ? 'fa-tiktok' : isYouTube ? 'fa-youtube' : 'fa-play') + ' text-white text-2xl"></i></div><span class="absolute bottom-1 left-0 right-0 text-center text-[8px] text-white uppercase tracking-wider">Video</span>';
+                        el.onclick = openVideo;
+                    } else {
+                        el.dataset.src = item.src;
+                        el.innerHTML = '<img src="' + escapeHtml(item.src) + '" alt="Product image" class="w-full h-full object-contain object-center p-1">';
+                        el.onclick = () => showImage(item.src);
+                    }
+                    thumbs.appendChild(el);
+                });
+                if (mediaItems.length > THUMBS_PER_VIEW) {
+                    const more = document.createElement('button');
+                    more.type = 'button';
+                    more.className = 'w-20 sm:w-24 lg:w-20 aspect-square flex-shrink-0 border-2 border-gray-300 flex flex-col items-center justify-center gap-1 text-[9px] uppercase tracking-wider text-brand-sea hover:border-brand-dark hover:bg-gray-50';
+                    more.setAttribute('aria-label', 'Show more images');
+                    more.innerHTML = '<i class="fa-solid fa-chevron-right lg:hidden"></i><i class="fa-solid fa-chevron-down hidden lg:block"></i><span>More</span>';
+                    more.onclick = () => { thumbOffset = (thumbOffset + THUMBS_PER_VIEW) % mediaItems.length; renderThumbs(); };
+                    thumbs.appendChild(more);
+                }
+            }
+
+            window.__waCycleThumbs = () => {
+                if (mediaItems.length <= THUMBS_PER_VIEW) return;
+                thumbOffset = (thumbOffset + THUMBS_PER_VIEW) % mediaItems.length;
+                renderThumbs();
+            };
+            window.__waScrollThumbTo = src => {
+                const index = mediaItems.findIndex(item => item.type === 'image' && item.src === src);
+                if (index < 0) return;
+                if (index < thumbOffset || index >= thumbOffset + THUMBS_PER_VIEW) {
+                    thumbOffset = Math.max(0, Math.min(index - THUMBS_PER_VIEW + 1, mediaItems.length - 1));
+                    renderThumbs();
+                }
+            };
+
+            if (videoUrl) openVideo();
+            else if (imgs.length) showImage(imgs[0]);
+            else renderThumbs();
 
             const videoLink = document.getElementById('product-video-link');
             if (videoLink) {
@@ -4512,6 +4543,7 @@
             if (embed) { embed.innerHTML = ''; embed.classList.add('hidden'); }
             mainImg.src = src;
             mainImg.classList.remove('hidden');
+            if (typeof window.__waScrollThumbTo === 'function') window.__waScrollThumbTo(src);
             const thumbs = document.getElementById('product-thumbs');
             if (thumbs) thumbs.querySelectorAll('div[data-src]').forEach(thumb => {
                 const active = thumb.dataset.src === src;

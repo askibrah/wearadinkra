@@ -148,9 +148,17 @@ if ($action === 'list' || $method === 'GET') {
     wa_json(['ok' => true, 'products' => wa_product_rows($pdo)]);
 }
 
-if ($action !== 'add' && $action !== 'update') wa_json(['ok' => false, 'message' => 'Unknown action.'], 400);
+if (!in_array($action, ['add', 'update', 'delete'], true)) wa_json(['ok' => false, 'message' => 'Unknown action.'], 400);
 if (empty($_SESSION['admin_id'])) wa_json(['ok' => false, 'message' => 'Admin sign-in required.'], 401);
 if (!wa_valid_csrf($input)) wa_json(['ok' => false, 'message' => 'Invalid security token.'], 403);
+
+if ($action === 'delete') {
+    $id = (int)($input['id'] ?? 0);
+    if ($id <= 0) wa_json(['ok' => false, 'message' => 'Invalid product.'], 422);
+    $stmt = $pdo->prepare('DELETE FROM products WHERE id = ?');
+    $stmt->execute([$id]);
+    wa_json(['ok' => true, 'message' => 'Product deleted.', 'products' => wa_product_rows($pdo)]);
+}
 
 $name = trim((string)($input['name'] ?? ''));
 $price = (float)($input['price'] ?? 0);

@@ -827,7 +827,7 @@ function render(){
 
     // Products table with pagination + add button
     const pp=paginate(products,prodPage,5);
-    document.getElementById('tab-products').innerHTML=`<div class="flex justify-end mb-4"><button onclick="openAddProduct()" class="bg-brand-dark text-white px-5 py-2.5 text-xs uppercase tracking-wider hover:bg-brand-sea"><i class="fa-solid fa-plus mr-2"></i>Add product</button></div><div class="card overflow-hidden"><table class="w-full text-sm"><thead class="bg-brand-dark text-xs uppercase text-white"><tr><th class="p-4 text-left">Product</th><th class="p-4 text-left">Category</th><th class="p-4 text-left">Stock</th><th class="p-4 text-right">Price</th><th class="p-4 text-left">Actions</th></tr></thead><tbody>${pp.rows.map(p=>`<tr class="border-t border-gray-100"><td class="p-4 flex items-center gap-3"><button onclick="openAdminProductImage(${p.id})" class="p-0 border-0 bg-transparent cursor-pointer"><img src="${p.image}" class="w-10 h-12 object-contain"></button><span class="font-medium">${esc(p.name)}</span></td><td class="p-4">${p.category}</td><td class="p-4"><span class="${p.stock>0?'text-green-600':'text-red-600'}">${p.stock}</span></td><td class="p-4 text-right font-semibold">${money(p.price)}</td><td class="p-4"><button onclick="openAddProduct(${p.id})" class="text-brand-sea underline text-xs">Edit</button></td></tr>`).join('')}</tbody></table><div class="p-4" id="prod-pager"></div></div>`;
+    document.getElementById('tab-products').innerHTML=`<div class="flex justify-end mb-4"><button onclick="openAddProduct()" class="bg-brand-dark text-white px-5 py-2.5 text-xs uppercase tracking-wider hover:bg-brand-sea"><i class="fa-solid fa-plus mr-2"></i>Add product</button></div><div class="card overflow-hidden"><table class="w-full text-sm"><thead class="bg-brand-dark text-xs uppercase text-white"><tr><th class="p-4 text-left">Product</th><th class="p-4 text-left">Category</th><th class="p-4 text-left">Stock</th><th class="p-4 text-right">Price</th><th class="p-4 text-left">Actions</th></tr></thead><tbody>${pp.rows.map(p=>`<tr class="border-t border-gray-100"><td class="p-4 flex items-center gap-3"><button onclick="openAdminProductImage(${p.id})" class="p-0 border-0 bg-transparent cursor-pointer"><img src="${p.image}" class="w-10 h-12 object-contain"></button><span class="font-medium">${esc(p.name)}</span></td><td class="p-4">${p.category}</td><td class="p-4"><span class="${p.stock>0?'text-green-600':'text-red-600'}">${p.stock}</span></td><td class="p-4 text-right font-semibold">${money(p.price)}</td><td class="p-4"><button onclick="openAddProduct(${p.id})" class="text-brand-sea underline text-xs">Edit</button><button onclick="deleteProduct(${p.id})" class="ml-3 text-red-600 hover:text-red-800" title="Delete garment" aria-label="Delete garment"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')}</tbody></table><div class="p-4" id="prod-pager"></div></div>`;
     pager('prod-pager',prodPage,pp.pages,'gotoProdPage');
 
     const visibleOrders = ordersFilter === 'completed'
@@ -1244,6 +1244,23 @@ async function saveProduct(e){
     adminToast('Product published successfully!');
     render();
     const m=document.getElementById('add-product-msg');m.classList.remove('hidden');m.textContent='Product published to the store front.';setTimeout(()=>m.classList.add('hidden'),2500);
+}
+async function deleteProduct(id){
+    const item=products.find(p=>p.id===id);
+    askConfirm('Delete '+(item?item.name:'this garment')+'? This cannot be undone.', async ()=>{
+        try{
+            const csrf=await fetch('api/admin.php?action=csrf').then(r=>r.json()).then(x=>x.csrf_token).catch(()=>null);
+            const res=await fetch('api/products.php',{
+                method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({action:'delete',id,csrf_token:csrf})
+            }).then(r=>r.json()).catch(()=>({ok:false,message:'Network error.'}));
+            if(!res.ok){adminToast(res.message||'Could not delete garment.');return;}
+            products=res.products||products.filter(p=>p.id!==id);
+            playSuccessSound();
+            adminToast(res.message||'Garment deleted.');
+            render();
+        }catch(e){adminToast('Could not delete garment. Please try again.');}
+    });
 }
 async function settingsPane(name,btn){
     document.querySelectorAll('.settings-pane').forEach(p=>p.classList.add('hidden'));
