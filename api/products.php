@@ -11,12 +11,26 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS products (
     stock INT NOT NULL DEFAULT 0,
     image TEXT NOT NULL,
     images TEXT NULL,
+    image_colors TEXT NULL,
     video TEXT NULL,
     description TEXT NULL,
     created_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
 
 try { $pdo->exec('ALTER TABLE products ADD COLUMN description TEXT NULL'); } catch (Throwable $e) {}
+try { $pdo->exec('ALTER TABLE products ADD COLUMN image_colors TEXT NULL'); } catch (Throwable $e) {}
+
+function wa_normalize_image_colors($colors, int $count): array
+{
+    $allowed = ['Black','Yellow','Blue','White','Offwhite','Pink','Sea Blue','Mint','Green','Red','Grey','Brown','White-Brown'];
+    $out = [];
+    if (!is_array($colors)) $colors = [];
+    for ($i = 0; $i < $count; $i++) {
+        $value = trim((string)($colors[$i] ?? ''));
+        $out[$i] = in_array($value, $allowed, true) ? $value : '';
+    }
+    return $out;
+}
 
 function wa_store_product_image(string $img): string
 {
@@ -106,6 +120,7 @@ function wa_product_rows(PDO $pdo): array
     } catch (Throwable $e) { /* reviews table may be unavailable */ }
     return array_map(function ($r) use ($reviewMap) {
         $imgs = json_decode($r['images'] ?? '[]', true);
+        $colorLabels = json_decode($r['image_colors'] ?? '[]', true);
         $id = (int)$r['id'];
         $rv = $reviewMap[$id] ?? ['count' => 0, 'avg' => 0];
         return [
@@ -116,6 +131,7 @@ function wa_product_rows(PDO $pdo): array
             'stock' => (int)$r['stock'],
             'image' => $r['image'],
             'images' => is_array($imgs) ? $imgs : [],
+            'image_colors' => is_array($colorLabels) ? $colorLabels : [],
             'video' => $r['video'] ?? '',
             'description' => $r['description'] ?? '',
             'reviews' => $rv['count'],
@@ -146,22 +162,24 @@ if ($action === 'update') {
     $stmt->execute([$id]);
     if (!$stmt->fetch()) wa_json(['ok' => false, 'message' => 'Product not found.'], 404);
     $images = wa_normalize_product_images($input['images'] ?? []);
+    $imageColors = wa_normalize_image_colors($input['image_colors'] ?? [], count($images));
     $image = $images[0] ?? wa_store_product_image((string)($input['image'] ?? ''));
     if ($image === '' && !empty($images)) $image = $images[0];
-    $stmt = $pdo->prepare('UPDATE products SET name=?, price=?, category=?, stock=?, image=?, images=?, video=?, description=? WHERE id=?');
-    $stmt->execute([mb_substr($name,0,190), $price, mb_substr((string)($input['category'] ?? 'Unisex'),0,60), (int)($input['stock'] ?? 0), $image, json_encode(array_values($images)), (string)($input['video'] ?? ''), (string)($input['description'] ?? ''), $id]);
+    $stmt = $pdo->prepare('UPDATE products SET name=?, price=?, category=?, stock=?, image=?, images=?, image_colors=?, video=?, description=? WHERE id=?');
+    $stmt->execute([mb_substr($name,0,190), $price, mb_substr((string)($input['category'] ?? 'Unisex'),0,60), (int)($input['stock'] ?? 0), $image, json_encode(array_values($images)), json_encode($imageColors), (string)($input['video'] ?? ''), (string)($input['description'] ?? ''), $id]);
     wa_json(['ok' => true, 'message' => 'Product updated.', 'products' => wa_product_rows($pdo)]);
 }
 $category = trim((string)($input['category'] ?? 'Unisex'));
 $stock = (int)($input['stock'] ?? 0);
 $video = trim((string)($input['video'] ?? ''));
 $images = wa_normalize_product_images($input['images'] ?? []);
+$imageColors = wa_normalize_image_colors($input['image_colors'] ?? [], count($images));
 if ($name === '' || $price <= 0) wa_json(['ok' => false, 'message' => 'Name and price are required.'], 422);
 if (count($images) === 0) wa_json(['ok' => false, 'message' => 'Upload at least one image.'], 422);
 if ($video !== '' && !preg_match('#(youtube\.com|youtu\.be|tiktok\.com)#i', $video)) {
     wa_json(['ok' => false, 'message' => 'Video must be a YouTube or TikTok link.'], 422);
 }
 
-$stmt = $pdo->prepare('INSERT INTO products (name, price, category, stock, image, images, video, description, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())');
-$stmt->execute([mb_substr($name, 0, 190), $price, mb_substr($category, 0, 60), $stock, $images[0], json_encode(array_values($images)), $video, (string)($input['description'] ?? '')]);
+$stmt = $pdo->prepare('INSERT INTO products (name, price, category, stock, image, images, image_colors, video, description, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())');
+$stmt->execute([mb_substr($name, 0, 190), $price, mb_substr($category, 0, 60), $stock, $images[0], json_encode(array_values($images)), json_encode($imageColors), $video, (string)($input['description'] ?? '')]);
 wa_json(['ok' => true, 'message' => 'Product published.', 'id' => (int)$pdo->lastInsertId(), 'products' => wa_product_rows($pdo)]);

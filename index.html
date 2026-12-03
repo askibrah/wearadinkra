@@ -4484,6 +4484,11 @@
         function waFindColorImage(product, color) {
             if (!product) return '';
             const gallery = (product.images && product.images.length) ? product.images : (product.image ? [product.image] : []);
+            const labels = product.image_colors || [];
+            const exactLabel = labels.findIndex((label, i) => gallery[i] && String(label || '').toLowerCase() === color.toLowerCase());
+            if (exactLabel >= 0) return gallery[exactLabel];
+            const aliasLabel = labels.findIndex((label, i) => gallery[i] && waColorMatch(label, color));
+            if (aliasLabel >= 0) return gallery[aliasLabel];
             const inGallery = gallery.find(src => waColorMatch(src, color));
             if (inGallery) return inGallery;
             if (waColorMatch(product.name, color)) {

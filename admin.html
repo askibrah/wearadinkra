@@ -1089,15 +1089,27 @@ function openAddProduct(id){
             document.getElementById('np-category-new').value='';
             document.getElementById('np-video').value=p.video||'';
             uploadImages=(p.images&&p.images.length)?p.images.slice():(p.image?[p.image]:[]);
+            uploadImageColors=(p.image_colors||[]).slice();
+            while(uploadImageColors.length<uploadImages.length)uploadImageColors.push('');
             renderUploadPreviews();
         }
-    } else { uploadImages=[]; }
+    } else { uploadImages=[]; uploadImageColors=[]; }
     uploadPending=0;renderUploadPreviews();updateUploadProgress();
     const m=document.getElementById('add-product-msg');if(m)m.classList.add('hidden');
     bindUpload();
 }
 function closeAddProduct(){const b=document.getElementById('add-product-modal');b.classList.add('hidden');b.classList.remove('flex');}
 let uploadImages=[];
+let uploadImageColors=[];
+const ADMIN_COLORS=['','Black','Yellow','Blue','White','Offwhite','Pink','Sea Blue','Mint','Green','Red','Grey','Brown','White-Brown'];
+function colorFromFileName(name){
+    const value=String(name||'').toLowerCase();
+    const aliases={'white-brown':['white-brown','whitebrown','white brown'],'sea blue':['sea blue','seablue','sea-blue'],'offwhite':['offwhite','off white','off-white'],'black':['black'],'yellow':['yellow'],'blue':['blue'],'white':['white'],'pink':['pink'],'mint':['mint'],'green':['green'],'red':['red'],'grey':['grey','gray'],'brown':['brown']};
+    for(const [color,list] of Object.entries(aliases)){
+        if(list.some(a=>value.includes(a)))return color;
+    }
+    return '';
+}
 let uploadPending=0;
 function updateUploadProgress(){
     const wrap=document.getElementById('np-progress-wrap');
@@ -1128,56 +1140,61 @@ function bindUpload(){
     zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('bg-brand-light/20');handleFiles(e.dataTransfer.files);});
     input.addEventListener('change',()=>{handleFiles(input.files);input.value='';});
 }
-async function uploadImageBlob(blob){
+async function uploadImageBlob(blob, originalName){
     const csrf = await fetch('api/admin.php?action=csrf').then(r=>r.json()).then(r=>r.csrf_token).catch(()=>null);
     const fd = new FormData();
     fd.append('csrf_token', csrf || '');
+    fd.append('name', originalName || 'product.jpg');
     fd.append('image', blob, 'product.jpg');
     const res = await fetch('api/upload.php', {method:'POST', body:fd, credentials:'same-origin'}).then(r=>r.json()).catch(()=>null);
     if(res && res.ok && res.path) return res.path;
     throw new Error((res && res.message) || 'Upload failed');
 }
-function handleFiles(files){
+async function handleFiles(files){
     const list=Array.from(files||[]).filter(f=>f.type.startsWith('image/')).slice(0,10-uploadImages.length-uploadPending);
     if(!list.length)return;
     uploadPending+=list.length;
     updateUploadProgress();
-    list.forEach(file=>{
-        const reader=new FileReader();
-        reader.onload=e=>{
-            const img=new Image();
-            img.onload=async ()=>{
-                try {
-                    const canvas=document.createElement('canvas');
-                    const scale=Math.min(1,1200/img.width);
-                    canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
-                    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-                    const blob = await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
-                    if(!blob) throw new Error('Image processing failed');
-                    const path = await uploadImageBlob(blob);
-                    uploadImages.push(path);
-                } catch(err) {
-                    console.error(err);
-                    adminToast('Image upload failed. Please try again.');
-                } finally {
-                    uploadPending--;
-                    renderUploadPreviews();
-                    updateUploadProgress();
-                }
-            };
-            img.onerror=()=>{uploadPending--;updateUploadProgress();};
-            img.src=e.target.result;
-        };
-        reader.onerror=()=>{uploadPending--;updateUploadProgress();};
-        reader.readAsDataURL(file);
-    });
+    for(const file of list){
+        try{
+            const dataUrl=await new Promise((resolve,reject)=>{
+                const reader=new FileReader();
+                reader.onload=e=>resolve(e.target.result);
+                reader.onerror=()=>reject(new Error('Could not read image'));
+                reader.readAsDataURL(file);
+            });
+            const img=await new Promise((resolve,reject)=>{
+                const image=new Image();
+                image.onload=()=>resolve(image);
+                image.onerror=()=>reject(new Error('Could not open image'));
+                image.src=dataUrl;
+            });
+            const canvas=document.createElement('canvas');
+            const scale=Math.min(1,1200/img.width);
+            canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+            canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+            const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
+            if(!blob)throw new Error('Image processing failed');
+            const path=await uploadImageBlob(blob,file.name);
+            uploadImages.push(path);
+            uploadImageColors.push(colorFromFileName(file.name));
+        }catch(err){
+            console.error(err);
+            adminToast('Image upload failed. Please try again.');
+        }finally{
+            uploadPending--;
+            renderUploadPreviews();
+            updateUploadProgress();
+        }
+    }
 }
 function renderUploadPreviews(){
     const box=document.getElementById('np-previews');
-    if(box)box.innerHTML=uploadImages.map((src,i)=>`<div class="relative"><img src="${src}" class="w-16 h-16 object-cover border border-gray-200"><button type="button" onclick="removeUpload(${i})" class="absolute -top-2 -right-2 bg-brand-dark text-white rounded-full w-5 h-5 text-[10px]"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
+    if(box)box.innerHTML=uploadImages.map((src,i)=>`<div class="relative w-16"><img src="${esc(src)}" class="w-16 h-16 object-cover border border-gray-200"><button type="button" onclick="removeUpload(${i})" class="absolute -top-2 -right-2 bg-brand-dark text-white rounded-full w-5 h-5 text-[10px]"><i class="fa-solid fa-xmark"></i></button><select onchange="setUploadColor(${i},this.value)" class="w-16 mt-1 text-[9px] border border-gray-300 p-1" title="Colour for this image">${ADMIN_COLORS.map(c=>`<option value="${esc(c)}"${(uploadImageColors[i]||'')===c?' selected':''}>${c||'No colour'}</option>`).join('')}</select></div>`).join('');
     const c=document.getElementById('np-count');if(c)c.textContent=(uploadImages.length+uploadPending)+' / 10 images selected';
 }
-function removeUpload(i){uploadImages.splice(i,1);renderUploadPreviews();updateUploadProgress();}
+function setUploadColor(i,color){uploadImageColors[i]=color;renderUploadPreviews();}
+function removeUpload(i){uploadImages.splice(i,1);uploadImageColors.splice(i,1);renderUploadPreviews();updateUploadProgress();}
 function playSuccessSound(){
     try{
         const ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -1215,12 +1232,13 @@ async function saveProduct(e){
         category:catVal,
         stock:document.getElementById('np-unlimited').checked?9999:(parseInt(document.getElementById('np-stock').value)||0),
         images:uploadImages,
+        image_colors:uploadImageColors,
         video:document.getElementById('np-video').value.trim()
     })}).then(r=>r.json()).catch(()=>({ok:false,message:'Network error.'}));
     if(!result.ok){document.getElementById('add-product-msg').textContent=result.message;return;}
     products=result.products||products;
     editingId=null;
-    uploadImages=[];uploadPending=0;renderUploadPreviews();updateUploadProgress();prodPage=1;
+    uploadImages=[];uploadImageColors=[];uploadPending=0;renderUploadPreviews();updateUploadProgress();prodPage=1;
     if(e.target&&e.target.reset)e.target.reset();
     playSuccessSound();
     adminToast('Product published successfully!');

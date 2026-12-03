@@ -68,7 +68,24 @@ $target = $folders[$folder][0];
 $dir = realpath($target);
 if (!$dir) { @mkdir($target, 0775, true); $dir = realpath($target); }
 if (!$dir) wa_json(['ok' => false, 'message' => 'Upload folder is not available.'], 500);
-$name = $folders[$folder][2] . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.jpg';
+/* Keep a color keyword from the original filename so the storefront can match it. */
+$originalName = strtolower((string)($_POST['name'] ?? ''));
+$colorSlugs = [
+    'white-brown' => 'white-brown', 'whitebrown' => 'white-brown', 'white brown' => 'white-brown',
+    'sea-blue' => 'sea-blue', 'seablue' => 'sea-blue', 'sea blue' => 'sea-blue',
+    'off-white' => 'offwhite', 'offwhite' => 'offwhite', 'off white' => 'offwhite',
+    'black' => 'black', 'yellow' => 'yellow', 'blue' => 'blue', 'white' => 'white',
+    'pink' => 'pink', 'mint' => 'mint', 'green' => 'green', 'red' => 'red',
+    'grey' => 'grey', 'gray' => 'grey', 'brown' => 'brown',
+];
+$colorTag = '';
+foreach ($colorSlugs as $keyword => $slug) {
+    if (preg_match('/(?:^|[^a-z])' . preg_quote($keyword, '/') . '(?:[^a-z]|$)/', $originalName)) {
+        $colorTag = $slug . '_';
+        break;
+    }
+}
+$name = $folders[$folder][2] . $colorTag . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.jpg';
 $path = $dir . DIRECTORY_SEPARATOR . $name;
 imagejpeg($src, $path, 82);
 imagedestroy($src);
