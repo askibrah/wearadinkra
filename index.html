@@ -1401,19 +1401,7 @@
                         <div class="mb-6">
                             <h3 class="text-sm font-medium text-gray-900 mb-3">Pick your prefered colour</h3>
                             <div class="flex flex-wrap items-center gap-3" id="color-options">
-                                <button onclick="selectColor(this)" title="Black" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#111111" data-color="Black"></button>
-                                <button onclick="selectColor(this)" title="Yellow" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#F5C542" data-color="Yellow"></button>
-                                <button onclick="selectColor(this)" title="Blue" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#1565C0" data-color="Blue"></button>
-                                <button onclick="selectColor(this)" title="White" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none ring-2 ring-brand-dark ring-offset-2" style="background:#FFFFFF" data-color="White"></button>
-                                <button onclick="selectColor(this)" title="Offwhite" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#F5F0E6" data-color="Offwhite"></button>
-                                <button onclick="selectColor(this)" title="Pink" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#D81B60" data-color="Pink"></button>
-                                <button onclick="selectColor(this)" title="Sea Blue" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#1C5D99" data-color="Sea Blue"></button>
-                                <button onclick="selectColor(this)" title="Mint" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#A8E6CF" data-color="Mint"></button>
-                                <button onclick="selectColor(this)" title="Green" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#2E7D32" data-color="Green"></button>
-                                <button onclick="selectColor(this)" title="Red" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#C62828" data-color="Red"></button>
-                                <button onclick="selectColor(this)" title="Grey" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#9CA3AF" data-color="Grey"></button>
-                                <button onclick="selectColor(this)" title="Brown" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#6D4C41" data-color="Brown"></button>
-                                <button onclick="selectColor(this)" title="White-Brown" class="color-btn w-8 h-8 rounded-full border-2 border-gray-400 focus:outline-none" style="background:#E4D5C1" data-color="White-Brown"></button>
+                                <span id="color-buttons" class="flex flex-wrap items-center gap-3"></span>
                                 <label title="Choose your own colour" class="relative w-8 h-8 rounded-full border-2 border-dashed border-brand-sea overflow-hidden cursor-pointer flex items-center justify-center bg-white" id="custom-color-wrap">
                                     <i class="fa-solid fa-plus text-brand-sea text-xs pointer-events-none"></i>
                                     <input type="color" id="custom-color" value="#8CB9E8" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" aria-label="Choose a custom colour">
@@ -2873,7 +2861,7 @@
             const showExtraPanel = isKidsCat || freeSizes.length > 0;
             const sizeList = (cfgSizes.adult || []).length ? cfgSizes.adult : ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
             selectedSize = isKidsCat && !freeSizes.length ? '' : 'M';
-            selectedColor = 'White';
+            selectedColor = '';
             const descEl = document.getElementById('product-description');
             if (descEl) descEl.textContent = product.description || 'Handcrafted in Ghana and finished with an authentic Adinkra motif, this piece carries a symbol that has spoken for generations. More than fabric, it is wearable history — designed to celebrate African excellence wherever you go.';
             const sizeWrap = document.getElementById('size-options');
@@ -2905,11 +2893,7 @@
                 kidsOptions.classList.toggle('hidden', !showExtraPanel);
             }
             selectedKid = { sex: '', age: '' };
-            document.querySelectorAll('.color-btn').forEach(b => {
-                const on = b.dataset.color === 'White';
-                b.classList.toggle('ring-2', on);
-                b.classList.toggle('ring-offset-2', on);
-            });
+            waRenderColorOptions([], '');
 
             // Gallery — show four thumbnails at a time, with an arrow for the rest.
             const imgs = product.images && product.images.length ? product.images : (product.image ? [product.image] : []);
@@ -3025,6 +3009,17 @@
                     videoLink.classList.add('hidden');
                 }
             }
+
+            // Show only the colours that actually have an image for this garment.
+            const initialColors = waExplicitProductColors(product);
+            const inCart = cart.find(i => i.id === id);
+            selectedColor = inCart && initialColors.includes(inCart.color) ? inCart.color : (initialColors[0] || '');
+            waRenderColorOptions(initialColors, selectedColor);
+            waAvailableProductColors(product).then(colors => {
+                if (currentProductId !== id) return;
+                if (!selectedColor && colors.length) selectedColor = colors[0];
+                waRenderColorOptions(colors, selectedColor);
+            });
 
             // Similar products
             const similar = products.filter(p => p.id !== id && p.category === product.category).slice(0, 4);
@@ -4487,6 +4482,11 @@
             Mint: ['mint'], Green: ['green'], Red: ['red'], Grey: ['grey', 'gray'],
             Brown: ['brown'], 'White-Brown': ['white brown', 'whitebrown']
         };
+        const COLOR_HEX = {
+            Black: '#111111', Yellow: '#F5C542', Blue: '#1565C0', White: '#FFFFFF', Offwhite: '#F5F0E6',
+            Pink: '#D81B60', 'Sea Blue': '#1C5D99', Mint: '#A8E6CF', Green: '#2E7D32', Red: '#C62828',
+            Grey: '#9CA3AF', Brown: '#6D4C41', 'White-Brown': '#E4D5C1'
+        };
         function waColorNorm(value) { return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
         function waColorMatch(text, color) {
             const value = waColorNorm(text);
@@ -4609,10 +4609,57 @@
                 img.src = src;
             });
         }
+        function waImageExplicitColors(src) {
+            return Object.keys(COLOR_ALIASES).filter(c => waColorMatch(src, c));
+        }
+        function waExplicitProductColors(product) {
+            if (!product) return [];
+            const found = new Set();
+            const gallery = (product.images && product.images.length) ? product.images : (product.image ? [product.image] : []);
+            (product.image_colors || []).forEach((label, i) => {
+                if (!gallery[i]) return;
+                const match = Object.keys(COLOR_ALIASES).find(c => String(label || '').toLowerCase() === c.toLowerCase());
+                if (match) found.add(match);
+            });
+            gallery.forEach(src => Object.keys(COLOR_ALIASES).forEach(c => { if (waColorMatch(src, c)) found.add(c); }));
+            Object.keys(COLOR_ALIASES).forEach(c => { if (waColorMatch(product.name, c)) found.add(c); });
+            return Object.keys(COLOR_ALIASES).filter(c => found.has(c));
+        }
+        async function waAvailableProductColors(product) {
+            if (!product) return [];
+            const found = new Set(waExplicitProductColors(product));
+            const gallery = (product.images && product.images.length) ? product.images : (product.image ? [product.image] : []);
+            for (const src of gallery) {
+                if (waImageExplicitColors(src).length) continue;
+                const detected = await waDetectImageColor(src);
+                if (!detected) continue;
+                const match = Object.keys(COLOR_ALIASES).find(c => waColorMatch(detected, c));
+                if (match) found.add(match);
+            }
+            return Object.keys(COLOR_ALIASES).filter(c => found.has(c));
+        }
+        function waRenderColorOptions(colors, selected) {
+            const box = document.getElementById('color-buttons');
+            if (box) box.innerHTML = colors.map(c =>
+                '<button type="button" onclick="selectColor(this)" title="' + escapeHtml(c) + '" class="color-btn w-8 h-8 rounded-full border-2 ' + (c === selected ? 'ring-2 ring-offset-2 ring-brand-dark' : 'border-gray-400') + ' focus:outline-none" style="background:' + COLOR_HEX[c] + '" data-color="' + escapeHtml(c) + '"></button>'
+            ).join('');
+            document.querySelectorAll('.color-btn').forEach(b => {
+                const on = b.dataset.color === selected;
+                b.classList.toggle('ring-2', on);
+                b.classList.toggle('ring-offset-2', on);
+                b.classList.toggle('ring-brand-dark', on);
+            });
+            const label = document.getElementById('color-label');
+            if (label) label.textContent = selected || 'Select Custom color';
+        }
         async function waApplyColorImageSmart(color, requestId, product) {
             if (!product) return false;
             const gallery = (product.images && product.images.length) ? product.images : (product.image ? [product.image] : []);
             for (const src of gallery) {
+                const explicit = waImageExplicitColors(src);
+                if (explicit.length && !explicit.some(c => waColorMatch(c, color))) continue;
+                const label = (product.image_colors || [])[gallery.indexOf(src)];
+                if (label && !waColorMatch(label, color)) continue;
                 const detected = await waDetectImageColor(src);
                 if (detected && waColorMatch(detected, color) && requestId === waColorRequest) {
                     waShowGalleryImage(src);
