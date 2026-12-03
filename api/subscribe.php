@@ -3,6 +3,15 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mailer.php';
 
+/* Manually added SMS recipients receive every SMS broadcast. */
+$pdo->exec('CREATE TABLE IF NOT EXISTS sms_recipients (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    phone VARCHAR(40) NOT NULL,
+    created_at DATETIME NOT NULL,
+    UNIQUE KEY uniq_sms_recipient_phone (phone)
+) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
+
 /* Every registered account is part of the mailing list. Keep that in sync
    whenever this endpoint is used, so older accounts are included too. */
 function wa_sync_subscribers(PDO $pdo): void
@@ -45,19 +54,45 @@ if ($action === 'subscribe') {
 if (empty($_SESSION['admin_id'])) wa_json(['ok' => false, 'message' => 'Admin sign-in required.'], 401);
 if (!wa_valid_csrf($input)) wa_json(['ok' => false, 'message' => 'Invalid security token. Please reload.'], 403);
 
-if ($action !== 'send' && $action !== 'send_sms') wa_json(['ok' => false, 'message' => 'Unknown action.'], 400);
+if (!in_array($action, ['send', 'send_sms', 'sms_recipient_list', 'sms_recipient_add', 'sms_recipient_delete'], true)) {
+    wa_json(['ok' => false, 'message' => 'Unknown action.'], 400);
+}
 
 wa_sync_subscribers($pdo);
+
+if ($action === 'sms_recipient_list') {
+    $rows = $pdo->query('SELECT id, name, phone FROM sms_recipients ORDER BY id DESC')->fetchAll();
+    wa_json(['ok' => true, 'recipients' => $rows]);
+}
+
+if ($action === 'sms_recipient_add') {
+    $name = mb_substr(trim((string)($input['name'] ?? '')), 0, 150);
+    $phone = wa_normalise_sms_number((string)($input['phone'] ?? ''));
+    if ($name === '' || $phone === '') wa_json(['ok' => false, 'message' => 'Enter a name and a valid Ghana phone number.'], 422);
+    $stmt = $pdo->prepare('INSERT INTO sms_recipients (name, phone, created_at) VALUES (?, ?, NOW())
+        ON DUPLICATE KEY UPDATE name = VALUES(name)');
+    $stmt->execute([$name, $phone]);
+    wa_json(['ok' => true, 'message' => 'SMS recipient added.']);
+}
+
+if ($action === 'sms_recipient_delete') {
+    $id = (int)($input['id'] ?? 0);
+    if ($id <= 0) wa_json(['ok' => false, 'message' => 'Invalid recipient.'], 422);
+    $stmt = $pdo->prepare('DELETE FROM sms_recipients WHERE id = ?');
+    $stmt->execute([$id]);
+    wa_json(['ok' => true, 'message' => 'SMS recipient removed.']);
+}
 
 if ($action === 'send_sms') {
     $message = trim((string)($input['message'] ?? ''));
     if ($message === '') wa_json(['ok' => false, 'message' => 'Message is required.'], 422);
     $fromUsers = $pdo->query('SELECT phone FROM users WHERE phone IS NOT NULL AND phone <> "" AND phone NOT LIKE "+000%"')->fetchAll(PDO::FETCH_COLUMN);
     $fromSubs = $pdo->query('SELECT phone FROM newsletter_subscribers WHERE phone IS NOT NULL AND phone <> ""')->fetchAll(PDO::FETCH_COLUMN);
-    $result = wa_send_sms_bulk(array_merge($fromUsers, $fromSubs), $message, 'Wear Adinkra');
+    $fromExtra = $pdo->query('SELECT phone FROM sms_recipients ORDER BY id ASC')->fetchAll(PDO::FETCH_COLUMN);
+    $result = wa_send_sms_bulk(array_merge($fromUsers, $fromSubs, $fromExtra), $message, 'Wear Adinkra');
     wa_json([
         'ok' => true,
-        'message' => "SMS sent to {$result['sent']} user(s)." . ($result['failed'] ? " {$result['failed']} failed — check api/storage/sms.log." : ''),
+        'message' => "SMS sent to {$result['sent']} recipient(s)." . ($result['failed'] ? " {$result['failed']} failed — check api/storage/sms.log." : ''),
         'sent' => $result['sent'], 'failed' => $result['failed'], 'total' => $result['total'],
     ]);
 }
