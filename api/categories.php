@@ -10,6 +10,17 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS product_categories (
 ) ENGINE=InnoDB DEFAULT CHARSET=' . DB_CHARSET);
 try { $pdo->exec('ALTER TABLE product_categories ADD COLUMN sizes TEXT NULL'); } catch (PDOException $e) { /* already there */ }
 
+function wa_filter_sizes($values): array
+{
+    if (!is_array($values)) return [];
+    $clean = [];
+    foreach ($values as $value) {
+        $value = trim((string)$value);
+        if ($value !== '' && $value !== '2-3 yrs') $clean[] = $value;
+    }
+    return array_values($clean);
+}
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $input = wa_input();
 $action = isset($input['action']) ? (string)$input['action'] : ($_GET['action'] ?? '');
@@ -18,7 +29,11 @@ if ($method === 'GET' || $action === 'list') {
     $rows = $pdo->query('SELECT id, name, sizes FROM product_categories ORDER BY id ASC')->fetchAll();
     foreach ($rows as &$row) {
         $decoded = json_decode((string)$row['sizes'], true);
-        $row['sizes'] = is_array($decoded) ? $decoded : ['adult' => [], 'girls' => [], 'boys' => []];
+        $row['sizes'] = is_array($decoded) ? [
+            'adult' => wa_filter_sizes($decoded['adult'] ?? []),
+            'girls' => wa_filter_sizes($decoded['girls'] ?? []),
+            'boys' => wa_filter_sizes($decoded['boys'] ?? []),
+        ] : ['adult' => [], 'girls' => [], 'boys' => []];
     }
     unset($row);
     wa_json(['ok' => true, 'categories' => $rows]);
@@ -41,9 +56,9 @@ $rawSizes = $input['sizes'] ?? [];
 if (is_string($rawSizes)) $rawSizes = json_decode($rawSizes, true);
 if (!is_array($rawSizes)) $rawSizes = [];
 $sizes = [
-    'adult' => array_values(array_filter(array_map('strval', (array)($rawSizes['adult'] ?? [])), 'strlen')),
-    'girls' => array_values(array_filter(array_map('strval', (array)($rawSizes['girls'] ?? [])), 'strlen')),
-    'boys' => array_values(array_filter(array_map('strval', (array)($rawSizes['boys'] ?? [])), 'strlen')),
+    'adult' => wa_filter_sizes($rawSizes['adult'] ?? []),
+    'girls' => wa_filter_sizes($rawSizes['girls'] ?? []),
+    'boys' => wa_filter_sizes($rawSizes['boys'] ?? []),
 ];
 $sizesJson = json_encode($sizes, JSON_UNESCAPED_UNICODE);
 
