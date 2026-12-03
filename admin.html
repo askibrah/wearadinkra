@@ -38,6 +38,9 @@
         aside.collapsed button i { flex-shrink:0; }
         #admin-sidebar > div:first-child { position: relative; }
         #admin-sidebar > div:first-child > button { position:absolute; right:-14px; top:50%; transform:translateY(-50%); z-index:70; box-shadow:0 4px 14px rgba(11,19,43,0.35); }
+        @media (min-width:768px) {
+            #admin-sidebar { position:sticky; top:0; height:100vh; max-height:100vh; align-self:flex-start; overflow-y:auto; z-index:40; }
+        }
         /* Notifications dropdown attached to the sticky navbar bell */
         #notif-panel { position:absolute !important; right:0; top:calc(100% + 10px); bottom:auto; width:20rem; max-width:90vw; max-height:50vh; border-radius:0; display:flex; flex-direction:column; }
         #notif-panel.hidden { display:none !important; }
@@ -431,15 +434,14 @@
                                 <button type="button" onclick="sendSmsToUsers()" class="w-full bg-brand-dark text-white py-3 text-xs uppercase tracking-widest hover:bg-brand-sea">Send SMS to all users</button>
                                 <p id="sms-msg" class="hidden text-xs mt-3"></p>
                                 <div class="border-t border-gray-200 pt-5 mt-5">
-                                    <h3 class="text-sm font-semibold text-brand-dark mb-1">Additional SMS recipients</h3>
-                                    <p class="text-xs text-gray-500 mb-3">These numbers receive every SMS broadcast, even if they are not registered accounts.</p>
+                                    <h3 class="text-sm font-semibold text-brand-dark mb-1">Add SMS subscriber</h3>
+                                    <p class="text-xs text-gray-500 mb-3">Added users are saved in Subscribed users and automatically receive every SMS broadcast.</p>
                                     <div class="grid sm:grid-cols-2 gap-3">
-                                        <input id="sms-recipient-name" type="text" class="border border-gray-300 px-4 py-3 text-sm" placeholder="Recipient name">
+                                        <input id="sms-recipient-name" type="text" class="border border-gray-300 px-4 py-3 text-sm" placeholder="Name">
                                         <input id="sms-recipient-phone" type="tel" class="border border-gray-300 px-4 py-3 text-sm" placeholder="0XXXXXXXXXX">
                                     </div>
-                                    <button type="button" onclick="addSmsRecipient()" class="mt-3 bg-brand-dark text-white px-5 py-2 text-xs uppercase tracking-widest hover:bg-brand-sea">Add recipient</button>
+                                    <button type="button" onclick="addSmsRecipient()" class="mt-3 bg-brand-dark text-white px-5 py-2 text-xs uppercase tracking-widest hover:bg-brand-sea">Add to subscribers</button>
                                     <p id="sms-recipient-msg" class="hidden text-xs mt-3"></p>
-                                    <div id="sms-recipients-list" class="mt-4 space-y-2"></div>
                                 </div>
                             </div>
                         </div>
@@ -1231,7 +1233,6 @@ async function settingsPane(name,btn){
     if(pane)pane.classList.remove('hidden');
     document.querySelectorAll('.settings-tab').forEach(t=>{t.className='settings-tab px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50';});
     if(btn)btn.className='settings-tab px-5 py-2 text-xs uppercase tracking-wider bg-brand-dark text-white';
-    if(name==='sms')loadSmsRecipients();
 }
 let seoSettings={};
 async function sendSmsToUsers() {
@@ -1262,35 +1263,18 @@ function smsRecipientMsg(text,ok) {
     el.className = 'text-xs mt-3 ' + (ok ? 'text-green-700' : 'text-red-600');
     el.textContent = text;
 }
-async function loadSmsRecipients() {
-    const box = document.getElementById('sms-recipients-list');
-    if (!box) return;
-    const r = await smsApi('sms_recipient_list');
-    if (!r.ok) { box.innerHTML = '<p class="text-xs text-red-600">' + esc(r.message || 'Could not load recipients.') + '</p>'; return; }
-    const list = r.recipients || [];
-    box.innerHTML = list.length ? list.map(x =>
-        '<div class="flex items-center justify-between border border-gray-200 px-4 py-3 text-sm">' +
-        '<span><b>' + esc(x.name) + '</b> · ' + esc(x.phone) + '</span>' +
-        '<button type="button" onclick="deleteSmsRecipient(' + Number(x.id) + ')" class="text-xs text-red-600 hover:underline">Remove</button></div>'
-    ).join('') : '<p class="text-xs text-gray-500">No additional recipients yet.</p>';
-}
 async function addSmsRecipient() {
     const name = (document.getElementById('sms-recipient-name')?.value || '').trim();
     const phone = (document.getElementById('sms-recipient-phone')?.value || '').trim();
     if (!name || !phone) { smsRecipientMsg('Name and phone number are required.', false); return; }
     const r = await smsApi('sms_recipient_add', { name, phone });
-    smsRecipientMsg(r.message || (r.ok ? 'Recipient added.' : 'Could not add recipient.'), !!r.ok);
+    smsRecipientMsg(r.message || (r.ok ? 'Subscriber added.' : 'Could not add subscriber.'), !!r.ok);
     if (r.ok) {
         document.getElementById('sms-recipient-name').value = '';
         document.getElementById('sms-recipient-phone').value = '';
-        await loadSmsRecipients();
+        await renderSubscribers();
         adminToast(r.message);
     }
-}
-async function deleteSmsRecipient(id) {
-    const r = await smsApi('sms_recipient_delete', { id });
-    smsRecipientMsg(r.message || (r.ok ? 'Recipient removed.' : 'Could not remove recipient.'), !!r.ok);
-    if (r.ok) await loadSmsRecipients();
 }
 async function renderSubscribers() {
     const box = document.getElementById('tab-subscribers');
@@ -1299,7 +1283,7 @@ async function renderSubscribers() {
         const r = await fetch('api/subscribe.php?action=list').then(x => x.json());
         const list = (r && r.subscribers) || [];
         box.innerHTML = list.length
-            ? `<div class="card overflow-hidden"><table class="w-full text-sm"><thead class="bg-brand-dark text-xs uppercase text-white"><tr><th class="p-4 text-left">#</th><th class="p-4 text-left">Email</th><th class="p-4 text-left">Phone</th><th class="p-4 text-left">Subscribed</th></tr></thead><tbody>${list.map((s,i)=>`<tr class="border-t border-gray-100"><td class="p-4 text-gray-400">${i+1}</td><td class="p-4 font-medium">${esc(s.email)}</td><td class="p-4 text-xs">${esc(s.phone||'—')}</td><td class="p-4 text-xs text-gray-500">${esc(s.created_at||'—')}</td></tr>`).join('')}</tbody></table><div class="p-4 text-xs text-gray-500">${list.length} subscribed user(s)</div></div>`
+            ? `<div class="card overflow-hidden"><table class="w-full text-sm"><thead class="bg-brand-dark text-xs uppercase text-white"><tr><th class="p-4 text-left">#</th><th class="p-4 text-left">Name</th><th class="p-4 text-left">Email</th><th class="p-4 text-left">Phone</th><th class="p-4 text-left">Subscribed</th></tr></thead><tbody>${list.map((s,i)=>`<tr class="border-t border-gray-100"><td class="p-4 text-gray-400">${i+1}</td><td class="p-4 font-medium">${esc(s.name||'—')}</td><td class="p-4 text-xs">${esc(s.email)}</td><td class="p-4 text-xs">${esc(s.phone||'—')}</td><td class="p-4 text-xs text-gray-500">${esc(s.created_at||'—')}</td></tr>`).join('')}</tbody></table><div class="p-4 text-xs text-gray-500">${list.length} subscribed user(s)</div></div>`
             : '<div class="card p-10 text-center text-gray-500">No subscribed users yet.</div>';
     } catch (e) { box.innerHTML = '<div class="card p-10 text-center text-red-600">Could not load subscribers.</div>'; }
 }
