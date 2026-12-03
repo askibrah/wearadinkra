@@ -2886,7 +2886,7 @@
             const freeSizes = waUniqueList(cfgSizes.boys);
             const adultSizes = waUniqueList(cfgSizes.adult);
             const isKidsCat = /kid|child|baby|children/i.test(String(product.category||'')) || girlsAges.length > 0 || freeSizes.length > 0;
-            const showExtraPanel = isKidsCat || freeSizes.length > 0;
+            const showExtraPanel = girlsAges.length > 0 || freeSizes.length > 0;
             const sizeList = adultSizes;
             selectedSize = sizeList[0] || '';
             selectedColor = '';
@@ -2912,9 +2912,9 @@
                         + '</div></div>';
                 }
                 if (freeSizes.length) {
-                    html += '<div class="mt-3 flex flex-wrap gap-2">'
+                    html += '<div class="mt-3 flex flex-wrap items-center gap-2"><p class="text-xs text-gray-600">SIZE:</p><div class="flex flex-wrap gap-2">'
                         + freeSizes.map(s => '<button type="button" onclick="selectKidFree(this)" data-size="' + escapeHtml(s) + '" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">' + escapeHtml(s) + '</button>').join('')
-                        + '</div>';
+                        + '</div></div>';
                 }
                 kidsOptions.innerHTML = html;
                 kidsOptions.classList.toggle('hidden', !showExtraPanel);
@@ -3138,10 +3138,10 @@
                     + '</div></div>';
             }
             if (freeSizes.length) {
-                sizeHtml += '<div class="mt-3 flex flex-wrap gap-2 w-full">'
+                sizeHtml += '<div class="mt-3 flex flex-wrap items-center gap-2 w-full"><p class="text-xs text-gray-600">SIZE:</p><div class="flex flex-wrap gap-2">'
                     + freeSizes.map(s =>
                         '<button type="button" onclick="selectAtcFree(this)" data-size="' + escapeHtml(s) + '" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">' + escapeHtml(s) + '</button>').join('')
-                    + '</div>';
+                    + '</div></div>';
             }
             sizeBox.innerHTML = sizeHtml || '<p class="text-xs text-gray-500">No sizes configured for this garment.</p>';
             const symbolBox = document.getElementById('atc-symbols');
