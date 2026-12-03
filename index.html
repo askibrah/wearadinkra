@@ -2970,7 +2970,8 @@
             imgs.forEach((src, i) => {
                 const div = document.createElement('div');
                 div.className = 'bg-gray-100 aspect-square w-20 sm:w-24 lg:w-20 flex-shrink-0 cursor-pointer border-2 ' + (videoUrl ? 'border-transparent' : (i === 0 ? 'border-brand-dark' : 'border-transparent')) + ' hover:border-brand-light transition-colors';
-                div.innerHTML = '<img src="' + src + '" alt="Product image" class="w-full h-full object-contain object-center p-1">';
+                div.dataset.src = src;
+                div.innerHTML = '<img src="' + escapeHtml(src) + '" alt="Product image" class="w-full h-full object-contain object-center p-1">';
                 div.onclick = function () {
                     if (embed) { embed.innerHTML = ''; embed.classList.add('hidden'); }
                     mainVid.classList.add('hidden'); mainVid.pause();
@@ -4450,6 +4451,77 @@
             img.style.transformOrigin = 'center center';
         }
 
+        // --- Color-to-image matching ---
+        const COLOR_ALIASES = {
+            Black: ['black'], Yellow: ['yellow'], Blue: ['blue'], White: ['white'],
+            Offwhite: ['offwhite', 'off white'], Pink: ['pink'], 'Sea Blue': ['sea blue', 'seablue'],
+            Mint: ['mint'], Green: ['green'], Red: ['red'], Grey: ['grey', 'gray'],
+            Brown: ['brown'], 'White-Brown': ['white brown', 'whitebrown']
+        };
+        function waColorNorm(value) { return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+        function waColorMatch(text, color) {
+            const value = waColorNorm(text);
+            if (!value) return false;
+            const aliases = COLOR_ALIASES[color] || [color];
+            return aliases.some(alias => {
+                const needle = waColorNorm(alias);
+                return !!needle && (value === needle || value.includes(' ' + needle + ' ') || value.startsWith(needle + ' ') || value.endsWith(' ' + needle));
+            });
+        }
+        function waStripColorWords(text) {
+            let value = ' ' + waColorNorm(text) + ' ';
+            Object.values(COLOR_ALIASES).flat().forEach(alias => {
+                const needle = waColorNorm(alias);
+                if (needle) value = value.split(' ' + needle + ' ').join(' ');
+            });
+            return value.replace(/\s+/g, ' ').trim();
+        }
+        function waProductImage(product) {
+            if (!product) return '';
+            if (product.image) return product.image;
+            return (product.images && product.images[0]) || '';
+        }
+        function waFindColorImage(product, color) {
+            if (!product) return '';
+            const gallery = (product.images && product.images.length) ? product.images : (product.image ? [product.image] : []);
+            const inGallery = gallery.find(src => waColorMatch(src, color));
+            if (inGallery) return inGallery;
+            if (waColorMatch(product.name, color)) {
+                const own = waProductImage(product);
+                if (own) return own;
+            }
+            const family = waStripColorWords(product.name);
+            const matches = products.filter(p => p.id !== product.id && waColorMatch(p.name, color) && waProductImage(p));
+            if (!matches.length) return '';
+            const sameFamily = matches.find(p => waStripColorWords(p.name) === family && (!product.category || p.category === product.category));
+            const sameCategory = matches.find(p => product.category && p.category === product.category);
+            const chosen = sameFamily || sameCategory || matches[0];
+            return waProductImage(chosen);
+        }
+        function waShowGalleryImage(src) {
+            const mainImg = document.getElementById('product-main-img');
+            if (!mainImg || !src) return false;
+            const mainVid = document.getElementById('product-main-video');
+            const embed = document.getElementById('product-video-embed');
+            if (mainVid) { mainVid.pause(); mainVid.classList.add('hidden'); }
+            if (embed) { embed.innerHTML = ''; embed.classList.add('hidden'); }
+            mainImg.src = src;
+            mainImg.classList.remove('hidden');
+            const thumbs = document.getElementById('product-thumbs');
+            if (thumbs) thumbs.querySelectorAll('div[data-src]').forEach(thumb => {
+                const active = thumb.dataset.src === src;
+                thumb.classList.toggle('border-brand-dark', active);
+                thumb.classList.toggle('border-transparent', !active);
+            });
+            return true;
+        }
+        function waApplyColorImage(color) {
+            const product = products.find(p => p.id === currentProductId);
+            const src = waFindColorImage(product, color);
+            if (!src) return false;
+            return waShowGalleryImage(src);
+        }
+
         // --- OPTION SELECTION ---
         function selectColor(btn) {
             document.querySelectorAll('.color-btn').forEach(b => {
@@ -4457,6 +4529,7 @@
             });
             btn.classList.add('ring-2','ring-offset-2','ring-brand-dark');
             selectedColor = btn.dataset.color;
+            waApplyColorImage(selectedColor);
             const lbl = document.getElementById('color-label');
             if (lbl) lbl.textContent = selectedColor;
             const wrap = document.getElementById('custom-color-wrap');
