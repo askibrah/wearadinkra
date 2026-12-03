@@ -1430,40 +1430,11 @@
                                 <div class="flex items-center gap-3 flex-wrap">
                                     <a href="#" onclick="openLocalShipping(); return false;" class="text-sm font-bold text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Local Shipping</a>
                                     <a href="#" onclick="openDeliveryInfo(); return false;" class="text-sm font-bold text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Worldwide Shipping Info</a>
+                                    <a href="#" onclick="openRefundModal(); return false;" class="text-sm font-bold text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Refund &amp; Returns Policy</a>
                                 </div>
                             </div>
-                            <div class="flex flex-wrap gap-2 hide-scrollbar" id="size-options">
-                                <button onclick="selectSize(this)" class="size-btn border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:border-brand-dark hover:text-brand-dark transition-colors duration-75" data-size="S">S</button>
-                                <button onclick="selectSize(this)" class="size-btn border border-brand-dark bg-brand-dark text-white px-4 py-2 text-sm transition-colors duration-75" data-size="M">M</button>
-                                <button onclick="selectSize(this)" class="size-btn border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:border-brand-dark hover:text-brand-dark transition-colors duration-75" data-size="L">L</button>
-                                <button onclick="selectSize(this)" class="size-btn border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:border-brand-dark hover:text-brand-dark transition-colors duration-75" data-size="XL">XL</button>
-                                <button onclick="selectSize(this)" class="size-btn border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:border-brand-dark hover:text-brand-dark transition-colors duration-75" data-size="2XL">2XL</button>
-                                <button onclick="selectSize(this)" class="size-btn border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:border-brand-dark hover:text-brand-dark transition-colors duration-75" data-size="3XL">3XL</button>
-                                <button onclick="selectSize(this)" class="size-btn border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:border-brand-dark hover:text-brand-dark transition-colors duration-75" data-size="4XL">4XL</button>
-                            </div>
-                            <div id="kids-options" class="hidden mt-4 p-4 border border-brand-light/60 bg-brand-light/10">
-                                <p class="text-xs font-semibold text-brand-dark uppercase tracking-wider mb-3">Child's age (required)</p>
-                                <div class="mb-3">
-                                    <p class="text-xs text-gray-600 mb-2">Girls</p>
-                                    <div class="flex flex-wrap gap-2">
-                                        <button type="button" onclick="selectKid(this)" data-sex="Girl" data-age="4-5 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">4-5 yrs</button>
-                                        <button type="button" onclick="selectKid(this)" data-sex="Girl" data-age="6-8 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">6-8 yrs</button>
-                                        <button type="button" onclick="selectKid(this)" data-sex="Girl" data-age="9-11 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">9-11 yrs</button>
-                                        <button type="button" onclick="selectKid(this)" data-sex="Girl" data-age="12-14 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">12-14 yrs</button>
-                                        <button type="button" onclick="selectKid(this)" data-sex="Girl" data-age="14-16 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">14-16 yrs</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <p class="text-xs text-gray-600 mb-2">Boys</p>
-                                    <div class="flex flex-wrap gap-2">
-                                        <button type="button" onclick="selectKid(this)" data-sex="Boy" data-age="4-5 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">4-5 yrs</button>
-                                        <button type="button" onclick="selectKid(this)" data-sex="Boy" data-age="6-8 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">6-8 yrs</button>
-                                        <button type="button" onclick="selectKid(this)" data-sex="Boy" data-age="9-11 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">9-11 yrs</button>
-                                        <button type="button" onclick="selectKid(this)" data-sex="Boy" data-age="12-14 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">12-14 yrs</button>
-                                        <button type="button" onclick="selectKid(this)" data-sex="Boy" data-age="14-16 yrs" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">14-16 yrs</button>
-                                    </div>
-                                </div>
-                            </div>
+                            <div class="flex flex-wrap gap-2 hide-scrollbar" id="size-options"></div>
+                            <div id="kids-options" class="hidden mt-4 p-4 border border-brand-light/60 bg-brand-light/10"></div>
                         </div>
 
                         <div class="flex space-x-4 mb-8">
@@ -1738,7 +1709,7 @@
                 <div><h3 class="font-semibold text-brand-dark mb-2">1. Estimated Delivery Times</h3><p class="mb-2">Our estimated delivery timelines are as follows:</p><ul class="list-disc pl-5 space-y-1"><li><b>Within Ghana:</b> Up to 1 week (7 calendar days).</li><li><b>International Orders:</b> 2–3 weeks (14–21 calendar days).</li></ul><p class="mt-2">These estimated timelines begin from the date of confirmed payment and include order preparation, processing, and shipping.</p></div>
                 <div><h3 class="font-semibold text-brand-dark mb-2">2. Order Quantity and Processing</h3><p>Delivery times may vary depending on the quantity of items ordered, product availability, and the delivery destination.</p><p class="mt-2">Large orders, customised products, and bulk purchases may require additional preparation time to maintain our premium quality standards.</p><p class="mt-2">Where additional processing time is required, customers will be informed of the revised estimated delivery period.</p></div>
                 <div><h3 class="font-semibold text-brand-dark mb-2">3. Shipping and Delivery</h3><p>All orders are carefully packaged to protect the quality and presentation of our products during transportation.</p><p class="mt-2">Actual delivery times may be affected by courier operations, customs clearance, public holidays, weather conditions, and other circumstances beyond our reasonable control.</p></div>
-                <div><h3 class="font-semibold text-brand-dark mb-2">4. International Deliveries</h3><p>International customers should note that customs procedures, import regulations, and local delivery arrangements may affect delivery times.</p><p class="mt-2">Any applicable customs duties, import taxes, or additional charges imposed by the destination country shall be the responsibility of the customer, unless otherwise agreed.</p></div>
+                <div><h3 class="font-semibold text-brand-dark mb-2">4. International Deliveries</h3><p>International customers should note that customs procedures, import regulations, and local delivery arrangements may affect delivery times.</p><p class="mt-2">Any applicable customs duties, import taxes, or additional charges imposed by the destination country shall be the responsibility of the customer, unless otherwise agreed.</p><p class="mt-2"><a href="#" onclick="openRefundModal(); return false;" class="text-sm font-bold text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Refund and Returns Policy</a></p></div>
                 <div><h3 class="font-semibold text-brand-dark mb-2">5. Delivery Delays</h3><p>Although we make every reasonable effort to deliver orders within the estimated timelines, delivery dates are not guaranteed.</p><p class="mt-2">Should a significant delay arise, we will make reasonable efforts to notify the affected customer and provide an updated delivery estimate.</p></div>
                 <div><h3 class="font-semibold text-brand-dark mb-2">6. Our Commitment</h3><p>At wearadinkra, quality and customer satisfaction remain our priorities. We appreciate your patience as we carefully prepare and deliver apparel that reflects the beauty, meaning, and pride of Ghanaian heritage.</p></div>
                 <p class="pt-4 border-t text-brand-dark font-medium">wearadinkra<br><span class="text-gray-500 font-normal">Our Heritage Lives On…!</span></p>
@@ -1814,6 +1785,53 @@
                 <div><h4 class="font-semibold text-brand-dark mb-1">17. CONTACT INFORMATION</h4><p>For enquiries, complaints or requests concerning this Privacy Policy or the processing of personal information, please contact:</p><p class="mt-2"><b>wearadinkra</b><br>Premium African Heritage Fashion<br>Country: Republic of Ghana<br>Email: info@wearadinkrah.com<br>Website: <a href="https://wearadinkrah.com" class="text-brand-sea underline">https://wearadinkrah.com</a></p><p class="mt-2">All privacy-related enquiries will be handled with due regard to confidentiality and applicable legal requirements.</p></div>
 
                 <p class="pt-4 border-t text-brand-dark font-medium">© 2026 wearadinkra. All Rights Reserved.<br><span class="text-gray-500 font-normal">our heritage lives on…!<br>Preserving Heritage. Celebrating Identity. Inspiring Generations.</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Refund and Returns Policy modal -->
+    <div id="refund-modal" class="fixed inset-0 bg-black/50 z-[73] hidden items-center justify-center p-4" onclick="if(event.target.id==='refund-modal') closeRefundModal()">
+        <div class="bg-white w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 z-20 flex justify-between items-center px-7 py-5 bg-brand-dark text-white">
+                <h2 class="font-serif text-2xl">Refund and Returns Policy</h2>
+                <button onclick="closeRefundModal()" class="text-white/80 hover:text-white text-2xl" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-7 text-sm text-gray-700 leading-relaxed space-y-4">
+                <p>You may return an item purchased from the wearadinkra website within 28 days of purchase. To arrange a return, please get in touch with the wearadinkra customer service team with your order number or proof of purchase. Our team will provide the return address and instructions.</p>
+                <div>
+                    <h4 class="font-semibold text-brand-dark text-base mb-2">Conditions for a return</h4>
+                    <p>Please check that your item meets the following conditions before sending it back.</p>
+                    <ol class="list-decimal pl-5 mt-2 space-y-1">
+                        <li>The item is unused, unworn and unwashed.</li>
+                        <li>All product tags, labels and stickers supplied with the item are intact.</li>
+                        <li>The item is in its original condition, free from alterations, stains and noticeable scents such as perfume or smoke.</li>
+                        <li>A copy of the receipt or other proof of purchase is included with the return.</li>
+                    </ol>
+                    <p class="mt-2">We inspect each item upon arrival. If an item fails to meet these conditions, we will explain the reason and send it back to you at your cost. If you received an item with a fault, please follow the guidance under Faulty items below.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-brand-dark text-base mb-2">Return delivery</h4>
+                    <p>If you are returning an unwanted item, you are responsible for the return courier fee. If you send the parcel without prepaying this fee, we will deduct any return delivery charge we pay from your refund.</p>
+                    <p class="mt-2">The parcel remains your responsibility until wearadinkra receives it. Please package the item securely to protect it from damage in transit. We recommend using a tracked courier service and keeping your proof of postage and delivery. If you send us an item by mistake, please get in touch with us. You will be responsible for the cost of having it sent back to you.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-brand-dark text-base mb-2">Refunds</h4>
+                    <p>Once we receive and inspect your item, we will let you know whether your return has been approved. We aim to issue approved refunds within 28 days of receiving the returned item, using the same payment method you used for the original purchase.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-brand-dark text-base mb-2">Faulty items</h4>
+                    <p>If your item arrives with a fault, please get in touch with the wearadinkra customer service team before sending it back. Include your order number and a brief description of the problem. If the fault is visible, a photograph will help our team advise you on the next steps.</p>
+                    <p class="mt-2">We will inspect the returned item and issue a refund if we confirm a manufacturing fault. Damage caused by ordinary wear and tear does not qualify for a faulty-item refund.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-brand-dark text-base mb-2">Exchanges</h4>
+                    <p>wearadinkra does not offer direct exchanges. If you would like a different size, colour or design, you may return the original item under this policy and place a new order for your preferred item.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-brand-dark text-base mb-2">Gift returns</h4>
+                    <p>If an item was marked as a gift when purchased, the recipient may return it within 28 days of purchase, subject to the return conditions above. For an approved gift return, the recipient will receive a wearadinkra gift voucher equal to the amount paid for the returned item.</p>
+                </div>
+                <p class="pt-4 border-t text-brand-dark font-medium">For help with a return, refund, or gift voucher, please contact the wearadinkra customer service team.</p>
             </div>
         </div>
     </div>
@@ -1910,6 +1928,7 @@
                     <h4 class="font-semibold text-brand-dark text-base mb-2">🌍 International shipping</h4>
                     <p>For customers outside Ghana, international delivery arrangements and shipping costs vary depending on the destination and order requirements. Please contact our team for international shipping information, delivery arrangements and a personalised quotation.</p>
                     <p class="mt-3"><strong>Email:</strong> <a href="mailto:admin@wearadinkrah.com" class="text-brand-sea underline">admin@wearadinkrah.com</a><br><strong>WhatsApp:</strong> <a href="https://wa.me/233277962888" target="_blank" rel="noopener" class="text-brand-sea underline">+233 277 962 888</a>.</p>
+                    <p class="mt-3"><a href="#" onclick="openRefundModal(); return false;" class="text-sm font-bold text-orange-600 underline hover:text-orange-700"><i class="fa-solid fa-circle-info mr-1"></i>Refund and Returns Policy</a></p>
                 </div>
                 <div>
                     <h4 class="font-semibold text-brand-dark text-base mb-2">Important delivery notice</h4>
@@ -2053,6 +2072,7 @@
                         <li><a href="#" onclick="openInternationalGuide(); return false;" class="hover:text-white transition-colors">Delivery Information</a></li>
                         <li><a href="#" onclick="openImportantInfoModal(); return false;" class="hover:text-white transition-colors">Important product information</a></li>
                         <li><a href="#" onclick="openPrivacyModal(); return false;" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" onclick="openRefundModal(); return false;" class="hover:text-white transition-colors">Refund and Returns Policy</a></li>
                     </ul>
                     <div class="mt-6">
                         <p class="text-xs text-white font-semibold mb-2">Join our newsletter</p>
@@ -2269,6 +2289,8 @@
         function closeImportantInfoModal(){const m=document.getElementById('important-info-modal');m.classList.add('hidden');m.classList.remove('flex');}
         function openPrivacyModal(){const m=document.getElementById('privacy-modal');m.classList.remove('hidden');m.classList.add('flex');}
         function closePrivacyModal(){const m=document.getElementById('privacy-modal');m.classList.add('hidden');m.classList.remove('flex');}
+        function openRefundModal(){const m=document.getElementById('refund-modal');m.classList.remove('hidden');m.classList.add('flex');}
+        function closeRefundModal(){const m=document.getElementById('refund-modal');m.classList.add('hidden');m.classList.remove('flex');}
         async function openReviewsModal(productId){
             const product=products.find(p=>p.id===productId);
             if(!product)return;
@@ -2859,12 +2881,13 @@
             document.getElementById('detail-qty').value = 1; // Reset qty
             const cfg = categoryConfig(product.category);
             const cfgSizes = (cfg && cfg.sizes) || {};
-            const girlsAges = cfgSizes.girls || [];
-            const freeSizes = cfgSizes.boys || [];
-            const isKidsCat = /kid|child|baby|children/i.test(String(product.category||'')) || girlsAges.length > 0;
+            const girlsAges = waUniqueList(cfgSizes.girls);
+            const freeSizes = waUniqueList(cfgSizes.boys);
+            const adultSizes = waUniqueList(cfgSizes.adult);
+            const isKidsCat = /kid|child|baby|children/i.test(String(product.category||'')) || girlsAges.length > 0 || freeSizes.length > 0;
             const showExtraPanel = isKidsCat || freeSizes.length > 0;
-            const sizeList = (cfgSizes.adult || []).length ? cfgSizes.adult : ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
-            selectedSize = isKidsCat && !freeSizes.length ? '' : 'M';
+            const sizeList = adultSizes;
+            selectedSize = sizeList[0] || '';
             selectedColor = '';
             const descEl = document.getElementById('product-description');
             if (descEl) descEl.textContent = product.description || 'Handcrafted in Ghana and finished with an authentic Adinkra motif, this piece carries a symbol that has spoken for generations. More than fabric, it is wearable history — designed to celebrate African excellence wherever you go.';
@@ -2877,11 +2900,10 @@
                 sizeWrap.classList.toggle('hidden', isKidsCat && !freeSizes.length);
             }
             const sizeHeading=document.getElementById('size-heading-row');
-            if(sizeHeading){ const title=sizeHeading.querySelector('h3'); if(title) title.classList.toggle('hidden', isKidsCat && !freeSizes.length); }
+            if(sizeHeading){ const title=sizeHeading.querySelector('h3'); if(title) title.classList.toggle('hidden', !adultSizes.length); }
             const kidsOptions=document.getElementById('kids-options');
             if (kidsOptions) {
-                const allAges = ['4-5 yrs','6-8 yrs','9-11 yrs','12-14 yrs','14-16 yrs'];
-                const ages = girlsAges.length ? girlsAges : allAges;
+                const ages = girlsAges;
                 let html = '<p class="text-xs font-semibold text-brand-dark uppercase tracking-wider mb-3">Sizes</p>';
                 if (isKidsCat) {
                     html += '<div class="mb-3"><p class="text-xs text-gray-600 mb-2">Boys/Girls Young</p><div class="flex flex-wrap gap-2">'
@@ -3090,13 +3112,13 @@
             if (!product || (product.stock || 0) <= 0) return;
             const cfg = categoryConfig(product.category);
             const sizes = (cfg && cfg.sizes) || {};
-            const girlsAges = sizes.girls || [];
-            const freeSizes = sizes.boys || [];
-            const isKids = /kid|child|baby|children/i.test(String(product.category||'')) || girlsAges.length > 0;
-            const allAges = ['4-5 yrs','6-8 yrs','9-11 yrs','12-14 yrs','14-16 yrs'];
+            const girlsAges = waUniqueList(sizes.girls);
+            const freeSizes = waUniqueList(sizes.boys);
+            const adultSizes = waUniqueList(sizes.adult);
+            const isKids = /kid|child|baby|children/i.test(String(product.category||'')) || girlsAges.length > 0 || freeSizes.length > 0;
             atcState = {
                 productId, quantity, isKids, free: false,
-                size: isKids && !freeSizes.length ? '' : ((sizes.adult || [])[0] || 'M'),
+                size: isKids ? '' : (adultSizes[0] || ''),
                 kidAge: '', kidSex: '',
                 symbol: (adinkraSymbols[0] && adinkraSymbols[0].name) || ''
             };
@@ -3109,7 +3131,7 @@
             let sizeHtml = '';
             if (isKids) {
                 sizeHtml += '<div class="mb-3"><p class="text-[11px] text-gray-500 mb-1">Boys/Girls Young</p><div class="flex flex-wrap gap-2">'
-                    + (girlsAges.length ? girlsAges : allAges).map(a =>
+                    + girlsAges.map(a =>
                         '<button type="button" onclick="selectAtcSize(this)" data-age="' + escapeHtml(a) + '" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">' + escapeHtml(a) + '</button>').join('')
                     + '</div></div>';
             }
@@ -3119,7 +3141,7 @@
                         '<button type="button" onclick="selectAtcFree(this)" data-size="' + escapeHtml(s) + '" class="kid-btn border border-gray-300 px-3 py-2 text-sm text-gray-600">' + escapeHtml(s) + '</button>').join('')
                     + '</div></div>';
             }
-            sizeBox.innerHTML = sizeHtml || ((sizes.adult || []).length ? sizes.adult : ['S','M','L','XL','2XL','3XL','4XL']).map(sz =>
+            sizeBox.innerHTML = sizeHtml || adultSizes.map(sz =>
                 '<button type="button" onclick="selectAtcSize(this)" data-size="' + escapeHtml(sz) + '" class="size-btn border ' + (sz === atcState.size ? 'border-brand-dark bg-brand-dark text-white' : 'border-gray-300 text-gray-600') + ' px-4 py-2 text-sm">' + escapeHtml(sz) + '</button>').join('');
             const symbolBox = document.getElementById('atc-symbols');
             symbolBox.innerHTML = adinkraSymbols.map(s =>
@@ -3204,7 +3226,7 @@
                 const choice = {
                     symbol: selectedSymbol || '',
                     color: selectedColor || 'White',
-                    size: selectedSize || 'M',
+                    size: selectedSize || '',
                     kidAge: (selectedKid && selectedKid.age) || '',
                     kidSex: (selectedKid && selectedKid.sex) || ''
                 };
@@ -4789,6 +4811,14 @@
             } catch (e) { /* keep the built-in list */ }
         }
         function categoryConfig(name) { return customCategories.find(c => c.name === name); }
+        function waUniqueList(values) {
+            const out = [];
+            (Array.isArray(values) ? values : []).forEach(v => {
+                const text = String(v ?? '').trim();
+                if (text && !out.some(x => x.toLowerCase() === text.toLowerCase())) out.push(text);
+            });
+            return out;
+        }
         function getAppCategories(includeAll=true){
             const fromProducts=[...new Set((products||[]).map(p=>String(p.category||'').trim()).filter(c=>c && c.toLowerCase()!=='all' && c.toLowerCase()!=='all product'))];
             const cats=[];
