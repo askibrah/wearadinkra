@@ -1385,6 +1385,10 @@
                                 <div id="product-video-embed" class="w-full aspect-video hidden"></div>
                             </div>
                             <div class="flex justify-between items-center mt-3 gap-3">
+                                <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1 md:hidden" id="mobile-color-options">
+                                    <span id="mobile-color-buttons" class="flex flex-wrap items-center gap-2"></span>
+                                    <button type="button" onclick="document.getElementById('custom-color').click()" title="Choose your own colour" class="w-8 h-8 rounded-full border-2 border-dashed border-brand-sea bg-white flex items-center justify-center" aria-label="Choose a custom colour"><i class="fa-solid fa-plus text-brand-sea text-xs"></i></button>
+                                </div>
                                 <a id="product-video-link" href="#" target="_blank" rel="noopener" class="hidden text-xs text-brand-sea underline"><i class="fa-brands fa-youtube mr-1"></i>Watch product video</a>
                                 <button onclick="shareProduct()" class="ml-auto w-16 h-10 flex items-center justify-center gap-1 border border-brand-dark text-brand-dark hover:bg-brand-dark hover:text-white transition-colors text-xs uppercase tracking-wider" aria-label="Share product" title="Share this product">
                                     <i class="fa-solid fa-share-alt"></i> Share
@@ -1395,10 +1399,10 @@
 
                     <!-- Product Details -->
                     <div class="flex flex-col">
-                        <h1 id="product-title" class="font-serif text-3xl md:text-4xl text-brand-dark mb-2"></h1>
-                        <p id="product-price" class="text-2xl text-gray-700 mb-6"></p>
+                        <h1 id="product-title" class="font-serif text-[15px] md:text-4xl text-brand-dark mb-2"></h1>
+                        <p id="product-price" class="text-[12px] md:text-2xl text-gray-700 mb-6"></p>
                         
-                        <div class="mb-6 order-first md:order-none">
+                        <div class="mb-6 hidden md:block">
                             <h3 class="text-sm font-medium text-gray-900 mb-3">Pick your prefered colour</h3>
                             <div class="flex flex-wrap items-center gap-3" id="color-options">
                                 <span id="color-buttons" class="flex flex-wrap items-center gap-3"></span>
@@ -4639,10 +4643,13 @@
             return Object.keys(COLOR_ALIASES).filter(c => found.has(c));
         }
         function waRenderColorOptions(colors, selected) {
-            const box = document.getElementById('color-buttons');
-            if (box) box.innerHTML = colors.map(c =>
+            const html = colors.map(c =>
                 '<button type="button" onclick="selectColor(this)" title="' + escapeHtml(c) + '" class="color-btn w-8 h-8 rounded-full border-2 ' + (c === selected ? 'ring-2 ring-offset-2 ring-brand-dark' : 'border-gray-400') + ' focus:outline-none" style="background:' + COLOR_HEX[c] + '" data-color="' + escapeHtml(c) + '"></button>'
             ).join('');
+            ['color-buttons', 'mobile-color-buttons'].forEach(id => {
+                const box = document.getElementById(id);
+                if (box) box.innerHTML = html;
+            });
             document.querySelectorAll('.color-btn').forEach(b => {
                 const on = b.dataset.color === selected;
                 b.classList.toggle('ring-2', on);
