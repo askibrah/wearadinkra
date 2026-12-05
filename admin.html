@@ -385,7 +385,7 @@
                     </div>
                     </div>
                     <div id="set-pane-notif" class="settings-pane hidden grid lg:grid-cols-1 gap-6">
-                    <div class="card p-6">
+                    <div class="card p-6" data-no-accordion>
                         <h2 class="font-bold text-[#0B132B] mb-1">Notification settings</h2>
                         <p class="text-xs text-gray-500 mb-5">Choose which store events notify the admin.</p>
                         <div class="space-y-3">
@@ -396,7 +396,7 @@
                         <button type="submit" class="mt-6 w-full bg-brand-dark text-white py-3 text-xs uppercase tracking-widest hover:bg-brand-sea">Save settings</button>
                         <p id="settings-msg" class="hidden text-xs text-green-700 mt-3"></p>
                     </div>
-                    <div class="card p-6">
+                    <div class="card p-6" data-no-accordion>
                         <h2 class="font-bold text-[#0B132B] mb-1">Send a test email</h2>
                         <p class="text-xs text-gray-500 mb-5">Checks the mail configuration end to end and reports the exact sender address.</p>
                         <div class="grid sm:grid-cols-2 gap-3">
@@ -412,7 +412,7 @@
                     </div>
                     </div>
                     <div id="set-pane-account" class="settings-pane hidden grid lg:grid-cols-1 gap-6">
-                        <div class="card p-6">
+                        <div class="card p-6" data-no-accordion>
                             <h2 class="font-bold text-[#0B132B] mb-1">Admin account</h2>
                             <p class="text-xs text-gray-500 mb-5">Update your email, phone number or password.</p>
                             <div class="grid sm:grid-cols-2 gap-4">
@@ -426,7 +426,7 @@
                         </div>
                     </div>
                     <div id="set-pane-newsletter" class="settings-pane hidden grid lg:grid-cols-1 gap-6">
-                        <div class="card p-6">
+                        <div class="card p-6" data-no-accordion>
                             <h2 class="font-bold text-[#0B132B] mb-1">Send News Letters</h2>
                             <p class="text-xs text-gray-500 mb-5">Send a message to everyone subscribed to the newsletter.</p>
                             <div class="space-y-4">
@@ -438,7 +438,7 @@
                         </div>
                     </div>
                     <div id="set-pane-sms" class="settings-pane hidden grid lg:grid-cols-1 gap-6">
-                        <div class="card p-6">
+                        <div class="card p-6" data-no-accordion>
                             <h2 class="font-bold text-[#0B132B] mb-1">SMS Users</h2>
                             <p class="text-xs text-gray-500 mb-5">Send an SMS message to all registered users with a phone number and any additional recipients you add below.</p>
                             <div class="space-y-4">
@@ -635,6 +635,7 @@ function initAdminAccordions(panelId){
     root.dataset.accordionReady='1';
     let first=true;
     root.querySelectorAll('.card').forEach(card=>{
+        if(card.hasAttribute('data-no-accordion'))return;
         const head=[...card.children].find(el=>el.tagName==='H2'||el.tagName==='H3'||(el.tagName==='DIV'&&el.querySelector('h2,h3')));
         if(!head)return;
         const body=document.createElement('div');body.className='accordion-body';

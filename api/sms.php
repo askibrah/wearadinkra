@@ -143,6 +143,27 @@ function wa_send_sms_bulk(array $phones, string $message, string $title = 'weara
     return ['sent' => $sent, 'failed' => $failed, 'total' => count($numbers)];
 }
 
+/** Send a personalised broadcast: "Hello {name}!" or "Hello Our cherish customer!". */
+function wa_send_personalized_sms(array $recipients, string $message, string $title = 'wearadinkra'): array
+{
+    $byPhone = [];
+    foreach ($recipients as $row) {
+        $phone = wa_normalise_sms_number((string)(is_array($row) ? ($row['phone'] ?? '') : $row));
+        if ($phone === '') continue;
+        $name = trim((string)(is_array($row) ? ($row['name'] ?? '') : ''));
+        if (!isset($byPhone[$phone]) || (trim((string)$byPhone[$phone]['name']) === '' && $name !== '')) {
+            $byPhone[$phone] = ['phone' => $phone, 'name' => $name];
+        }
+    }
+    $sent = 0; $failed = 0;
+    foreach ($byPhone as $person) {
+        $greeting = 'Hello ' . ($person['name'] !== '' ? $person['name'] : 'Our cherish customer') . '!';
+        $result = wa_send_sms($person['phone'], $greeting . ' ' . $message, $title);
+        if ($result['ok']) $sent++; else $failed++;
+    }
+    return ['sent' => $sent, 'failed' => $failed, 'total' => count($byPhone)];
+}
+
 function wa_log(string $relative, string $line): void
 {
     $path = __DIR__ . '/../' . $relative;
