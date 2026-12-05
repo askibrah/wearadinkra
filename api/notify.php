@@ -93,4 +93,19 @@ if ($action === 'test_email') {
     ], 502);
 }
 
+if ($action === 'test_sms') {
+    $to = trim((string)($input['to'] ?? ''));
+    $phone = wa_normalise_sms_number($to);
+    if ($phone === '') wa_json(['ok' => false, 'message' => 'Enter a valid Ghana phone number.'], 422);
+    $result = wa_send_sms($phone, 'wearadinkra: SMS gateway test. Your message service is working.', 'wearadinkra');
+    if (!$result['ok']) {
+        wa_json([
+            'ok' => false,
+            'message' => 'SMS gateway rejected the test message. Check api/storage/sms.log for the provider response.',
+            'http_code' => $result['http_code'] ?? 0,
+        ], 502);
+    }
+    wa_json(['ok' => true, 'message' => 'Test SMS sent to ' . $phone . '.', 'phone' => $phone]);
+}
+
 wa_json(['ok' => false, 'message' => 'Unknown action.'], 400);

@@ -894,7 +894,7 @@
                 <button onclick="toggleAuthMode()" class="plain-btn text-brand-sea underline hover:text-brand-dark ml-1" id="auth-toggle-btn">Sign up</button>
             </p>
             <p class="text-center mt-2">
-                <button id="forgot-toggle" onclick="toggleForgot()" class="hidden plain-btn text-xs text-brand-sea underline hover:text-brand-dark">Forgot password?</button>
+                <button id="forgot-toggle" onclick="toggleForgot()" class="hidden plain-btn text-sm font-medium text-brand-sea underline hover:text-brand-dark">Forgot password?</button>
             </p>
             <p id="forgot-signin" class="hidden text-center mt-4">
                 <button onclick="toggleForgot()" class="plain-btn text-sm font-medium text-brand-sea underline hover:text-brand-dark">← Back to Sign In</button>
@@ -2107,8 +2107,8 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <a href="https://www.facebook.com/share/14wX9ASbi2u/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-facebook-f text-sm"></i></a>
                             <a href="https://www.instagram.com/wearadinkra_gh" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-instagram text-sm"></i></a>
-                            <a href="https://www.tiktok.com/@wearadinkra?_r=1&amp;_t=ZS-94w15EBCh4K" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-tiktok text-sm"></i></a>
-                            <a href="https://youtube.com/@wearadinkragh?si=VwhSe1aERZNc99CX" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-youtube text-sm"></i></a>
+                            <a href="www.tiktok.com/@wearadinkrastudio" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-tiktok text-sm"></i></a>
+                            <a href="https://www.youtube.com/channel/UC_-Fy5YhCHAgZz1-f1qViTg" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-youtube text-sm"></i></a>
                             <a href="https://wa.me/message/OJBNLDD44NORD1" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-whatsapp text-sm"></i></a>
                             <a href="https://pin.it/1bs4kMH7i" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-pinterest-p text-sm"></i></a>
                             <a href="#" aria-label="X" class="footer-social w-9 h-9 rounded-full flex items-center justify-center text-[#F5C542] hover:bg-[#F5C542] hover:text-brand-dark transition-colors"><i class="fa-brands fa-x-twitter text-sm"></i></a>
@@ -2205,7 +2205,20 @@
                 let c = document.querySelector('link[rel="canonical"]');
                 if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
                 c.href = base + '/';
-                const social = [s.facebookPage, s.twitterProfile, s.instagramUrl, s.linkedinUrl, s.youtubeUrl].filter(Boolean);
+                const handleUrl = (prefix, value) => {
+                    const v = String(value || '').trim();
+                    if (!v) return '';
+                    if (/^https?:\/\//i.test(v)) return v;
+                    return prefix + v.replace(/^@/, '');
+                };
+                const social = [
+                    s.facebookPage, s.twitterProfile, s.instagramUrl, s.linkedinUrl, s.youtubeUrl,
+                    handleUrl('https://facebook.com/', s.facebookHandle),
+                    handleUrl('https://instagram.com/', s.instagramHandle),
+                    handleUrl('https://youtube.com/@', s.youtubeHandle),
+                    handleUrl('https://www.tiktok.com/@', s.tiktokHandle),
+                    handleUrl('https://www.pinterest.com/', s.pinterestHandle)
+                ].filter(Boolean);
                 const schema = {
                     '@context': 'https://schema.org', '@type': 'Organization',
                     name: s.orgName || 'wearadinkra',
@@ -3572,7 +3585,7 @@
                 submit.innerText = 'Sign Up';
                 nameField.classList.remove('hidden');
                 if (phoneField) phoneField.classList.remove('hidden');
-                if (emailField) emailField.placeholder = 'Email address';
+                if (emailField) { emailField.placeholder = 'Email address'; emailField.type = 'email'; }
                 toggleText.innerText = 'Already have an account?';
                 toggleBtn.innerText = 'Log in';
                 const sb = document.getElementById('social-auth-block'); if (sb) sb.classList.add('hidden');
@@ -3584,12 +3597,12 @@
                 submit.innerText = 'Log In';
                 nameField.classList.add('hidden');
                 if (phoneField) phoneField.classList.add('hidden');
-                if (emailField) emailField.placeholder = 'Email or phone number';
+                if (emailField) { emailField.placeholder = 'Email or phone number'; emailField.type = 'text'; }
                 toggleText.innerText = "Don't have an account?";
                 toggleBtn.innerText = 'Sign up';
                 const sb = document.getElementById('social-auth-block'); if (sb) sb.classList.remove('hidden');
                 const sd = document.getElementById('social-divider'); if (sd) sd.classList.remove('hidden');
-                const ft = document.getElementById('forgot-toggle'); if (ft) ft.classList.add('hidden');
+                const ft = document.getElementById('forgot-toggle'); if (ft) ft.classList.remove('hidden');
             }
         }
         function toggleAuthMode() {
@@ -3910,6 +3923,8 @@
             if (sd) sd.classList.toggle('hidden', opening);
             const authRow = document.getElementById('auth-switch-row');
             if (authRow) authRow.classList.toggle('hidden', opening);
+            const forgotToggle = document.getElementById('forgot-toggle');
+            if (forgotToggle) forgotToggle.classList.toggle('hidden', opening);
             const signin = document.getElementById('forgot-signin');
             if (signin) signin.classList.toggle('hidden', !opening);
             forgotMessage('', true);

@@ -37,7 +37,10 @@ define('LOCKOUT_SECONDS', 5 * 60);   // 5 minutes
  * --------------------------------------------------------------- */
 define('SMS_API_KEY', '');
 define('SMS_API_URL', 'https://www.inteksms.top/api/v1/messages/send');
-define('SMS_SENDER', 'BGI OTP');
+define('SMS_SENDER', 'wearadinkra');
+/* OTP messages must use a sender ID registered with an OTP URL on the gateway. */
+define('SMS_OTP_SENDER', 'wearadinkra');
+define('SMS_OTP_URL', 'https://wearadinkrah.com/');
 /* Optional: absolute path to cacert.pem if the server cannot verify the SMS gateway SSL certificate.
    Leave empty on most live hosts (PHP already has a CA bundle configured). */
 define('SMS_CA_BUNDLE', '');

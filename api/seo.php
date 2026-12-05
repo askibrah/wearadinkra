@@ -18,6 +18,7 @@ $defaults = [
     'baseUrl' => APP_URL,
     'ogTitle' => '', 'ogDescription' => '', 'ogImage' => '', 'ogType' => 'website',
     'twitterHandle' => '@wearadinkra', 'twitterTitle' => '', 'twitterDescription' => '', 'twitterImage' => '',
+    'tiktokHandle' => '', 'youtubeHandle' => '', 'facebookHandle' => '', 'instagramHandle' => '', 'pinterestHandle' => '',
     'themeColor' => '#1C5D99', 'favicon' => '',
     'listListings' => true,
     'gscToken' => '', 'bingToken' => '', 'gaId' => '', 'gtmId' => '', 'adsenseId' => '',

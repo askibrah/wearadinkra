@@ -185,7 +185,7 @@ try {
     }
     $admins = $pdo->query("SELECT email, phone, name FROM admins WHERE status = 'active'")->fetchAll();
     $briefItems = strlen($itemList) > 110 ? substr($itemList, 0, 107) . '...' : $itemList;
-    $smsMsg = 'Wearadinkra: New order ' . $orderId . ' from ' . $customer . '. Total GH₵ ' . number_format($total, 2) . '. ' . strtoupper($methodName) . '. Items: ' . $briefItems;
+    $smsMsg = 'wearadinkra: New order ' . $orderId . ' from ' . $customer . '. Total GH₵ ' . number_format($total, 2) . '. ' . strtoupper($methodName) . '. Items: ' . $briefItems;
     foreach ($admins as $a) {
         $adminEmail = trim((string)($a['email'] ?? ''));
         $adminPhone = trim((string)($a['phone'] ?? ''));

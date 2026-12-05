@@ -79,44 +79,51 @@ function wa_sms_looks_ok(int $code, string $response): bool
     return true;
 }
 
-function wa_sms_payload(array $numbers, string $message, string $title): array
+function wa_sms_payload(array $numbers, string $message, string $title, bool $isOtp = false): array
 {
-    $sender = defined('SMS_SENDER') && SMS_SENDER !== '' ? SMS_SENDER : 'BGI SMS';
+    $sender = 'wearadinkra';
+    if ($isOtp && defined('SMS_OTP_SENDER') && SMS_OTP_SENDER !== '') $sender = (string)SMS_OTP_SENDER;
+    elseif (defined('SMS_SENDER') && SMS_SENDER !== '') $sender = (string)SMS_SENDER;
     $payload = ['title' => $title, 'message' => $message, 'recipients' => array_values($numbers)];
     // Intek expects a numeric sender_id OR an approved sender name — never a
     // non-numeric value in sender_id (that returns 422).
-    if (ctype_digit((string)$sender)) $payload['sender_id'] = (int)$sender;
+    if (ctype_digit($sender)) $payload['sender_id'] = (int)$sender;
     else $payload['sender'] = $sender;
+    if ($isOtp) {
+        $payload['is_otp'] = true;
+        $otpUrl = defined('SMS_OTP_URL') && SMS_OTP_URL !== '' ? (string)SMS_OTP_URL : (defined('APP_URL') ? (string)APP_URL : '');
+        if ($otpUrl !== '') $payload['otp_url'] = $otpUrl;
+    }
     return $payload;
 }
 
-function wa_sms_send_batch(array $numbers, string $message, string $title): array
+function wa_sms_send_batch(array $numbers, string $message, string $title, bool $isOtp = false): array
 {
-    [$code, $response, $error] = wa_sms_request(wa_sms_payload($numbers, $message, $title));
+    [$code, $response, $error] = wa_sms_request(wa_sms_payload($numbers, $message, $title, $isOtp));
     // Some accounts validate local 0XXXXXXXXXX only; retry in 233XXXXXXXXX form.
     if ($error === '' && str_contains($response, 'No valid recipients')) {
         $intl = [];
         foreach ($numbers as $n) $intl[] = '233' . ltrim($n, '0');
-        [$code, $response, $error] = wa_sms_request(wa_sms_payload($intl, $message, $title));
+        [$code, $response, $error] = wa_sms_request(wa_sms_payload($intl, $message, $title, $isOtp));
     }
     return [$code, $response, $error];
 }
 
-function wa_send_sms(string $phone, string $message, string $title = 'Wear Adinkra'): array
+function wa_send_sms(string $phone, string $message, string $title = 'wearadinkra', bool $isOtp = false): array
 {
     $to = wa_normalise_sms_number($phone);
     if ($to === '') {
         wa_log('api/storage/sms.log', date('c') . " !! SMS SKIPPED (invalid recipient) -> {$phone}" . PHP_EOL);
         return ['ok' => false, 'error' => 'Invalid phone number'];
     }
-    [$code, $response, $error] = wa_sms_send_batch([$to], $message, $title);
+    [$code, $response, $error] = wa_sms_send_batch([$to], $message, $title, $isOtp);
     $ok = $error === '' && wa_sms_looks_ok($code, $response);
-    wa_log('api/storage/sms.log', date('c') . ' -> ' . $to . ' | HTTP ' . $code . ' | ' . ($response ?: $error) . PHP_EOL);
+    wa_log('api/storage/sms.log', date('c') . ' -> ' . $to . ' | ' . ($isOtp ? 'OTP' : 'SMS') . ' | HTTP ' . $code . ' | ' . ($response ?: $error) . PHP_EOL);
     return ['ok' => $ok, 'http_code' => $code, 'response' => $response, 'error' => $error];
 }
 
 /** Send one message to many recipients in batches (Intek accepts arrays). */
-function wa_send_sms_bulk(array $phones, string $message, string $title = 'Wear Adinkra'): array
+function wa_send_sms_bulk(array $phones, string $message, string $title = 'wearadinkra'): array
 {
     $numbers = [];
     foreach ($phones as $phone) {

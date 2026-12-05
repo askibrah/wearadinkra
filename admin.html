@@ -37,7 +37,7 @@
         aside.collapsed button i.mr-2 { margin-right:0 !important; }
         aside.collapsed button i { flex-shrink:0; }
         #admin-sidebar > div:first-child { position: relative; }
-        #admin-sidebar > div:first-child > button { position:absolute; right:-14px; top:50%; transform:translateY(-50%); z-index:70; box-shadow:0 4px 14px rgba(11,19,43,0.35); }
+        #admin-sidebar > div:first-child > button { position:absolute; right:-14px; top:50%; transform:translateY(-50%); z-index:70; box-shadow:0 6px 18px rgba(11,19,43,0.55); outline:2px solid rgba(255,255,255,0.12); }
         @media (min-width:768px) {
             #admin-sidebar { position:sticky; top:0; height:100vh; max-height:100vh; align-self:flex-start; overflow:hidden; z-index:40; }
         }
@@ -93,7 +93,7 @@
         <div class="px-6 py-7 flex items-center gap-3 border-b border-white/10">
             <img src="assets/wearadinkra-logo.png" class="w-10 h-10 object-contain" alt="">
             <div class="side-label"><p class="font-bold text-sm leading-none">WEAR ADINKRA</p><p class="text-[9px] tracking-[0.2em] text-white/50 mt-1">ADMIN PANEL</p></div>
-            <button onclick="toggleSidebar()" class="ml-auto w-8 h-8 rounded-full bg-[#0B132B] border border-white/20 flex items-center justify-center text-white hover:bg-brand-sea transition-colors" title="Collapse menu"><i id="sidebar-arrow" class="fa-solid fa-arrow-left"></i></button>
+            <button onclick="toggleSidebar()" class="ml-auto w-8 h-8 rounded-full bg-gradient-to-br from-[#1C5D99] to-[#0B132B] border border-white/30 flex items-center justify-center text-white shadow-lg hover:from-[#0B132B] hover:to-[#1C5D99] transition-all" title="Collapse menu"><i id="sidebar-arrow" class="fa-solid fa-arrow-left"></i></button>
         </div>
         <nav class="flex-1 py-4 text-sm">
             <button onclick="adminTab('overview',this)" class="nav-item active w-full text-left px-6 py-3 flex items-center gap-3 border-l-3 border-transparent text-white/70 hover:bg-white/5"><i class="fa-solid fa-gauge-high w-5"></i> <span class="side-label">Overview</span></button>
@@ -308,6 +308,11 @@
                                 <div><label class="text-xs font-semibold text-brand-dark">X / Twitter title</label><input id="set-tw-title" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1"></div>
                                 <div><label class="text-xs font-semibold text-brand-dark">X / Twitter description</label><input id="set-tw-desc" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1"></div>
                                 <div><label class="text-xs font-semibold text-brand-dark">X / Twitter image URL</label><input id="set-tw-image" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1"></div>
+                                <div><label class="text-xs font-semibold text-brand-dark">TikTok handle</label><input id="set-tiktok-handle" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1" placeholder="@wearadinkra"></div>
+                                <div><label class="text-xs font-semibold text-brand-dark">YouTube handle</label><input id="set-youtube-handle" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1" placeholder="@wearadinkra"></div>
+                                <div><label class="text-xs font-semibold text-brand-dark">Facebook handle</label><input id="set-facebook-handle" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1" placeholder="wearadinkra"></div>
+                                <div><label class="text-xs font-semibold text-brand-dark">Instagram handle</label><input id="set-instagram-handle" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1" placeholder="wearadinkra"></div>
+                                <div><label class="text-xs font-semibold text-brand-dark">Pinterest handle</label><input id="set-pinterest-handle" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1" placeholder="wearadinkra"></div>
                                 <div><label class="text-xs font-semibold text-brand-dark">Theme colour</label><input id="set-theme-color" type="color" class="w-full border border-gray-300 px-2 py-2 mt-1"></div>
                                 <div><label class="text-xs font-semibold text-brand-dark">Favicon URL</label><input id="set-favicon" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1"></div>
                             </div>
@@ -433,6 +438,15 @@
                                 <div><label class="text-xs font-semibold text-brand-dark">Message</label><textarea id="sms-message" rows="5" class="w-full border border-gray-300 px-4 py-3 text-sm mt-1" placeholder="Write your SMS..."></textarea></div>
                                 <button type="button" onclick="sendSmsToUsers()" class="w-full bg-brand-dark text-white py-3 text-xs uppercase tracking-widest hover:bg-brand-sea">Send SMS to all users</button>
                                 <p id="sms-msg" class="hidden text-xs mt-3"></p>
+                                <div class="border-t border-gray-200 pt-5 mt-5">
+                                    <h3 class="text-sm font-semibold text-brand-dark mb-1">Test SMS gateway</h3>
+                                    <p class="text-xs text-gray-500 mb-3">Send one test message to a phone you control to confirm delivery.</p>
+                                    <div class="flex gap-2">
+                                        <input id="sms-test-phone" type="tel" class="flex-1 border border-gray-300 px-4 py-3 text-sm" placeholder="0XXXXXXXXXX">
+                                        <button type="button" onclick="testSmsGateway()" class="shrink-0 bg-brand-sea text-white px-5 text-xs uppercase tracking-widest hover:bg-brand-dark">Send test</button>
+                                    </div>
+                                    <p id="sms-test-msg" class="hidden text-xs mt-3"></p>
+                                </div>
                                 <div class="border-t border-gray-200 pt-5 mt-5">
                                     <h3 class="text-sm font-semibold text-brand-dark mb-1">Add SMS subscriber</h3>
                                     <p class="text-xs text-gray-500 mb-3">Added users are saved in Subscribed users and automatically receive every SMS broadcast.</p>
@@ -595,7 +609,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 let adminUsdRate=0.085;
 async function loadAdminRate(){try{const r=await fetch('api/rate.php').then(x=>x.json());if(r.ok&&r.rate)adminUsdRate=r.rate;}catch(e){}render();}
 let products=[];
-let prodPage=1, custPage=1, orderPage=1, ordersFilter='all';
+let prodPage=1, custPage=1, orderPage=1, ordersFilter='all', subscriberPage=1, subscriberRows=[];
 function toggleOrdersMenu(){
     ['orders-submenu','orders-submenu-mobile'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.classList.toggle('hidden');
@@ -930,6 +944,7 @@ async function updateOrderStatus(id,status){
 function gotoOrderPage(p){orderPage=p;render();}
 function gotoProdPage(p){prodPage=p;render();}
 function gotoCustPage(p){custPage=p;render();}
+function gotoSubscriberPage(p){subscriberPage=p;renderSubscriberTable();}
 let editingId=null;
     let customCategories = [];
     async function loadCategories() {
@@ -1290,6 +1305,20 @@ async function sendSmsToUsers() {
     msg.textContent = res.message || 'SMS sent.';
     if (res.ok) { document.getElementById('sms-message').value=''; adminToast(res.message); }
 }
+async function testSmsGateway() {
+    const to = document.getElementById('sms-test-phone').value.trim();
+    const msg = document.getElementById('sms-test-msg');
+    msg.classList.remove('hidden');
+    if (!to) { msg.className='text-xs mt-3 text-red-600'; msg.textContent='Enter a phone number.'; return; }
+    const csrf = await fetch('api/admin.php?action=csrf').then(r=>r.json()).then(x=>x.csrf_token).catch(()=>null);
+    const res = await fetch('api/notify.php', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'test_sms', csrf_token: csrf, to })
+    }).then(r=>r.json()).catch(()=>({ok:false,message:'Network error.'}));
+    msg.className='text-xs mt-3 ' + (res.ok ? 'text-green-700' : 'text-red-600');
+    msg.textContent = res.message || (res.ok ? 'Test SMS sent.' : 'Could not send test SMS.');
+    adminToast(msg.textContent);
+}
 async function smsApi(action,data={}) {
     const csrf = await fetch('api/admin.php?action=csrf').then(r=>r.json()).then(x=>x.csrf_token).catch(()=>null);
     return fetch('api/subscribe.php', {
@@ -1322,11 +1351,20 @@ async function renderSubscribers() {
     if (!box) return;
     try {
         const r = await fetch('api/subscribe.php?action=list').then(x => x.json());
-        const list = (r && r.subscribers) || [];
-        box.innerHTML = list.length
-            ? `<div class="card overflow-hidden"><table class="w-full text-sm"><thead class="bg-brand-dark text-xs uppercase text-white"><tr><th class="p-4 text-left">#</th><th class="p-4 text-left">Name</th><th class="p-4 text-left">Email</th><th class="p-4 text-left">Phone</th><th class="p-4 text-left">Subscribed</th></tr></thead><tbody>${list.map((s,i)=>`<tr class="border-t border-gray-100"><td class="p-4 text-gray-400">${i+1}</td><td class="p-4 font-medium">${esc(s.name||'—')}</td><td class="p-4 text-xs">${esc(s.email)}</td><td class="p-4 text-xs">${esc(s.phone||'—')}</td><td class="p-4 text-xs text-gray-500">${esc(s.created_at||'—')}</td></tr>`).join('')}</tbody></table><div class="p-4 text-xs text-gray-500">${list.length} subscribed user(s)</div></div>`
-            : '<div class="card p-10 text-center text-gray-500">No subscribed users yet.</div>';
+        subscriberRows = (r && r.subscribers) || [];
+        subscriberPage = 1;
+        renderSubscriberTable();
     } catch (e) { box.innerHTML = '<div class="card p-10 text-center text-red-600">Could not load subscribers.</div>'; }
+}
+function renderSubscriberTable() {
+    const box = document.getElementById('tab-subscribers');
+    if (!box) return;
+    const list = subscriberRows;
+    if (!list.length) { box.innerHTML = '<div class="card p-10 text-center text-gray-500">No subscribed users yet.</div>'; return; }
+    const sp = paginate(list, subscriberPage, 7);
+    const start = (subscriberPage - 1) * 7;
+    box.innerHTML = `<div class="card overflow-hidden"><table class="w-full text-sm"><thead class="bg-brand-dark text-xs uppercase text-white"><tr><th class="p-4 text-left">#</th><th class="p-4 text-left">Name</th><th class="p-4 text-left">Email</th><th class="p-4 text-left">Phone</th><th class="p-4 text-left">Subscribed</th></tr></thead><tbody>${sp.rows.map((s,i)=>`<tr class="border-t border-gray-100"><td class="p-4 text-gray-400">${start+i+1}</td><td class="p-4 font-medium">${esc(s.name||'—')}</td><td class="p-4 text-xs">${esc(s.email)}</td><td class="p-4 text-xs">${esc(s.phone||'—')}</td><td class="p-4 text-xs text-gray-500">${esc(s.created_at||'—')}</td></tr>`).join('')}</tbody></table><div class="p-4 text-xs text-gray-500">${list.length} subscribed user(s) · showing ${sp.rows.length} on page ${subscriberPage} of ${sp.pages}</div><div class="p-4" id="subscriber-pager"></div></div>`;
+    pager('subscriber-pager', subscriberPage, sp.pages, 'gotoSubscriberPage');
 }
 async function sendNewsletter() {
     const subject = document.getElementById('news-subject').value.trim();
@@ -1365,6 +1403,7 @@ async function loadSettings(){
         'set-seo-title':'siteTitle','set-title-template':'titleTemplate','set-seo-desc':'metaDescription','set-seo-keys':'keywords','set-base-url':'baseUrl',
         'set-og-title':'ogTitle','set-og-desc':'ogDescription','set-og-image':'ogImage','set-og-type':'ogType',
         'set-tw-handle':'twitterHandle','set-tw-title':'twitterTitle','set-tw-desc':'twitterDescription','set-tw-image':'twitterImage',
+        'set-tiktok-handle':'tiktokHandle','set-youtube-handle':'youtubeHandle','set-facebook-handle':'facebookHandle','set-instagram-handle':'instagramHandle','set-pinterest-handle':'pinterestHandle',
         'set-theme-color':'themeColor','set-favicon':'favicon',
         'set-gsc':'gscToken','set-bing':'bingToken','set-ga':'gaId','set-gtm':'gtmId','set-adsense':'adsenseId',
         'set-org-name':'orgName','set-org-desc':'orgDescription','set-org-logo':'orgLogo',
@@ -1395,6 +1434,7 @@ async function saveSettings(e){
         siteTitle:v('set-seo-title'),titleTemplate:v('set-title-template'),metaDescription:v('set-seo-desc'),keywords:v('set-seo-keys'),baseUrl:v('set-base-url'),
         ogTitle:v('set-og-title'),ogDescription:v('set-og-desc'),ogImage:v('set-og-image'),ogType:v('set-og-type'),
         twitterHandle:v('set-tw-handle'),twitterTitle:v('set-tw-title'),twitterDescription:v('set-tw-desc'),twitterImage:v('set-tw-image'),
+        tiktokHandle:v('set-tiktok-handle'),youtubeHandle:v('set-youtube-handle'),facebookHandle:v('set-facebook-handle'),instagramHandle:v('set-instagram-handle'),pinterestHandle:v('set-pinterest-handle'),
         themeColor:v('set-theme-color'),favicon:v('set-favicon'),listListings:c('set-list-listings'),
         gscToken:v('set-gsc'),bingToken:v('set-bing'),gaId:v('set-ga'),gtmId:v('set-gtm'),adsenseId:v('set-adsense'),
         orgName:v('set-org-name'),orgDescription:v('set-org-desc'),orgLogo:v('set-org-logo'),

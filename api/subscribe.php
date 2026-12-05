@@ -85,7 +85,7 @@ if ($action === 'send_sms') {
     if ($message === '') wa_json(['ok' => false, 'message' => 'Message is required.'], 422);
     $fromUsers = $pdo->query('SELECT phone FROM users WHERE phone IS NOT NULL AND phone <> "" AND phone NOT LIKE "+000%"')->fetchAll(PDO::FETCH_COLUMN);
     $fromSubs = $pdo->query('SELECT phone FROM newsletter_subscribers WHERE phone IS NOT NULL AND phone <> ""')->fetchAll(PDO::FETCH_COLUMN);
-    $result = wa_send_sms_bulk(array_merge($fromUsers, $fromSubs), $message, 'Wear Adinkra');
+    $result = wa_send_sms_bulk(array_merge($fromUsers, $fromSubs), $message, 'wearadinkra');
     wa_json([
         'ok' => true,
         'message' => "SMS sent to {$result['sent']} recipient(s)." . ($result['failed'] ? " {$result['failed']} failed — check api/storage/sms.log." : ''),

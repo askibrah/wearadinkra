@@ -120,7 +120,7 @@ function wa_send_otps(PDO $pdo, array $user, string $otp, string $activationToke
         wa_log('api/storage/mail.log', date('c') . " !! ACTIVATION EMAIL FAILED -> {$email}" . PHP_EOL);
     }
     if (!str_starts_with((string)($user['phone'] ?? ''), '+000')) {
-        wa_send_sms((string)$user['phone'], 'Wearadinkra: Your verification code is ' . $otp . '. Expires in 10 minutes.');
+        wa_send_sms((string)$user['phone'], 'wearadinkra: Your verification code is ' . $otp . '. Expires in 10 minutes.', 'wearadinkra', true);
     }
     return $mailOk;
 }
@@ -401,7 +401,7 @@ switch ($action) {
             $otp = wa_generate_otp($pdo, (int)$user['id'], 'reset', RESET_OTP_TTL);
             wa_email_otp($user['email'], $user['name'], $otp, 15);
             if (!str_starts_with($user['phone'], '+000')) {
-                wa_send_sms($user['phone'], 'Wearadinkra: Your password reset code is ' . $otp . '. Expires in 15 minutes.');
+                wa_send_sms($user['phone'], 'wearadinkra: Your password reset code is ' . $otp . '. Expires in 15 minutes.', 'wearadinkra', true);
             }
         }
         wa_record_attempt($pdo, $rateKey, false);
@@ -491,7 +491,7 @@ switch ($action) {
         if ($phone !== '') {
             $brief = $items;
             if (strlen($brief) > 120) $brief = substr($brief, 0, 117) . '...';
-            wa_send_sms($phone, 'Wearadinkra: order ' . $orderId . ' confirmed. Total GH₵ ' . number_format($total, 2) . ' via ' . strtoupper($method) . '. ' . $brief . ' Thank you!');
+            wa_send_sms($phone, 'wearadinkra: order ' . $orderId . ' confirmed. Total GH₵ ' . number_format($total, 2) . ' via ' . strtoupper($method) . '. ' . $brief . ' Thank you!');
         }
         wa_json(['ok' => true, 'message' => 'Order notification sent.']);
 
