@@ -740,9 +740,10 @@
                 <span id="cart-total">GH₵ 0.00 ($0.00)</span>
             </div>
             <p class="text-sm text-gray-500 mb-3">Shipping &amp; taxes calculated at checkout.</p>
-            <div class="flex justify-between items-center gap-2 mb-6">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-6">
+                <button onclick="openLocalShipping(); return false;" class="plain-btn text-xs font-bold text-orange-600 underline hover:text-orange-700 text-left"><i class="fa-solid fa-circle-info mr-1"></i>Local Shipping</button>
                 <button onclick="openDeliveryInfo(); return false;" class="plain-btn text-xs font-bold text-orange-600 underline hover:text-orange-700 text-left"><i class="fa-solid fa-circle-info mr-1"></i>Worldwide Shipping Info</button>
-                <button onclick="openLocalShipping(); return false;" class="plain-btn text-xs font-bold text-orange-600 underline hover:text-orange-700 text-right"><i class="fa-solid fa-circle-info mr-1"></i>Local Shipping</button>
+                <button onclick="openRefundModal(); return false;" class="plain-btn text-xs font-bold text-orange-600 underline hover:text-orange-700 text-left"><i class="fa-solid fa-circle-info mr-1"></i>Refund &amp; Returns Policy</button>
             </div>
             <button onclick="toggleCart(); showPage('checkout')" class="w-full bg-brand-sea text-white font-medium tracking-widest uppercase hover:bg-brand-dark transition-colors duration-300 py-4">
                 Checkout
