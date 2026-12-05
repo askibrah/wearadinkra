@@ -38,8 +38,15 @@
         aside.collapsed button i { flex-shrink:0; }
         #admin-sidebar > div:first-child { position: relative; }
         #admin-sidebar > div:first-child > button { position:absolute; right:-14px; top:50%; transform:translateY(-50%); z-index:70; box-shadow:0 6px 18px rgba(11,19,43,0.55); outline:2px solid rgba(255,255,255,0.12); }
+        .accordion-card > .accordion-head { cursor:pointer; user-select:none; }
+        .accordion-card > .accordion-head:focus-visible { outline:2px solid #1C5D99; outline-offset:2px; }
+        .accordion-card .accordion-caret { transition:transform .2s ease; }
+        .accordion-card.collapsed .accordion-caret { transform:rotate(-90deg); }
+        .accordion-card.collapsed .accordion-body { display:none; }
         @media (min-width:768px) {
-            #admin-sidebar { position:sticky; top:0; height:100vh; max-height:100vh; align-self:flex-start; overflow:hidden; z-index:40; }
+            #admin-sidebar { position:sticky; top:0; height:100vh; max-height:100vh; align-self:flex-start; overflow:visible !important; z-index:40; }
+            #admin-sidebar > nav { overflow:visible !important; flex:0 0 auto !important; }
+            #admin-sidebar > nav::-webkit-scrollbar { display:none; }
         }
         /* Notifications dropdown attached to the sticky navbar bell */
         #notif-panel { position:absolute !important; right:0; top:calc(100% + 10px); bottom:auto; width:20rem; max-width:90vw; max-height:50vh; border-radius:0; display:flex; flex-direction:column; }
@@ -621,10 +628,41 @@ function openOrdersView(filter, btn){ordersFilter=filter;orderPage=1;adminTab('o
 let topProductsList=[], topProductsPage=0, topProductsTimer=null;
 function paginate(list,page,per=10){const start=(page-1)*per;return {rows:list.slice(start,start+per),pages:Math.max(1,Math.ceil(list.length/per))};}
 function pager(id,page,pages,onclick){let h='<div class="flex justify-end items-center gap-2 mt-4">';h+=`<button onclick="${onclick}(${Math.max(1,page-1)})" class="px-3 py-1.5 border border-gray-300 text-xs hover:bg-brand-dark hover:text-white">Prev</button>`;for(let i=1;i<=pages;i++)h+=`<button onclick="${onclick}(${i})" class="px-3 py-1.5 text-xs border ${i===page?'bg-brand-dark text-white':'border-gray-300 hover:bg-gray-50'}">${i}</button>`;h+=`<button onclick="${onclick}(${Math.min(pages,page+1)})" class="px-3 py-1.5 border border-gray-300 text-xs hover:bg-brand-dark hover:text-white">Next</button></div>`;document.getElementById(id).innerHTML=h;}
+function shortText(value,max=50){const text=String(value??'');return text.length>max?text.slice(0,max)+'…':text;}
+function initAdminAccordions(panelId){
+    const root=document.getElementById(panelId);
+    if(!root||root.dataset.accordionReady)return;
+    root.dataset.accordionReady='1';
+    let first=true;
+    root.querySelectorAll('.card').forEach(card=>{
+        const head=[...card.children].find(el=>el.tagName==='H2'||el.tagName==='H3'||(el.tagName==='DIV'&&el.querySelector('h2,h3')));
+        if(!head)return;
+        const body=document.createElement('div');body.className='accordion-body';
+        [...card.children].filter(el=>el!==head).forEach(el=>body.appendChild(el));
+        card.appendChild(body);
+        card.classList.add('accordion-card');
+        if(!first)card.classList.add('collapsed');
+        first=false;
+        head.classList.add('accordion-head');
+        head.tabIndex=0;
+        if(!head.querySelector('.accordion-caret')){
+            const caret=document.createElement('i');caret.className='fa-solid fa-chevron-down accordion-caret ml-2 text-xs text-gray-400';head.appendChild(caret);
+        }
+        const toggle=()=>{
+            const was=card.classList.contains('collapsed');
+            root.querySelectorAll('.accordion-card').forEach(c=>c.classList.add('collapsed'));
+            if(was)card.classList.remove('collapsed');
+        };
+        head.addEventListener('click',e=>{if(e.target.closest('button,input,select,textarea,a,label'))return;toggle();});
+        head.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+    });
+}
 async function boot(){
     document.getElementById('admin-loader').classList.remove('hidden');
     document.getElementById('admin-loader').classList.add('flex');
     initSymbolDropzone();
+    initAdminAccordions('tab-settings');
+    initAdminAccordions('tab-visits');
     const me=await api('me');
     if(!me.user){location.href='admin-login.html';return;}
     await loadCategories();
@@ -1683,7 +1721,7 @@ async function renderSymbols() {
         const sp = paginate(list, symPage, 4);
         const totalEl = document.getElementById('sym-total');
         if (totalEl) totalEl.textContent = list.length ? '(' + list.length + ' total)' : '';
-        box.innerHTML = sp.rows.length ? sp.rows.map(s => `<tr class="border-b border-gray-100 last:border-0"><td class="py-3 px-2"><img src="${esc(s.image)}" alt="${esc(s.name)}" class="w-12 h-12 object-contain bg-gray-50 border border-gray-200"></td><td class="py-3 px-2 font-medium text-brand-dark">${esc(s.name)}</td><td class="py-3 px-2 text-gray-600">${esc(s.description || '—')}</td><td class="py-3 px-2"><div class="flex justify-end gap-2"><button type="button" onclick="editSymbol(${s.id})" title="Edit" aria-label="Edit ${esc(s.name)}" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-brand-sea hover:bg-brand-sea hover:text-white transition-colors"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="deleteSymbol(${s.id})" title="Delete" aria-label="Delete ${esc(s.name)}" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-red-600 hover:bg-red-600 hover:text-white transition-colors"><i class="fa-solid fa-trash text-xs"></i></button><button type="button" onclick="downloadSymbolPng(${s.id})" title="Download PNG" aria-label="Download ${esc(s.name)} as PNG" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-brand-sea hover:bg-brand-sea hover:text-white transition-colors"><i class="fa-solid fa-download text-xs"></i></button></div></td></tr>`).join('') : '<tr><td colspan="4" class="py-8 text-center text-gray-500">No custom symbols yet.</td></tr>';
+        box.innerHTML = sp.rows.length ? sp.rows.map(s => `<tr class="border-b border-gray-100 last:border-0"><td class="py-3 px-2"><img src="${esc(s.image)}" alt="${esc(s.name)}" class="w-12 h-12 object-contain bg-gray-50 border border-gray-200"></td><td class="py-3 px-2 font-medium text-brand-dark">${esc(s.name)}</td><td class="py-3 px-2 text-gray-600" title="${esc(s.description || '')}">${esc(shortText(s.description || '—', 50))}</td><td class="py-3 px-2"><div class="flex justify-end gap-2"><button type="button" onclick="editSymbol(${s.id})" title="Edit" aria-label="Edit ${esc(s.name)}" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-brand-sea hover:bg-brand-sea hover:text-white transition-colors"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="deleteSymbol(${s.id})" title="Delete" aria-label="Delete ${esc(s.name)}" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-red-600 hover:bg-red-600 hover:text-white transition-colors"><i class="fa-solid fa-trash text-xs"></i></button><button type="button" onclick="downloadSymbolPng(${s.id})" title="Download PNG" aria-label="Download ${esc(s.name)} as PNG" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-brand-sea hover:bg-brand-sea hover:text-white transition-colors"><i class="fa-solid fa-download text-xs"></i></button></div></td></tr>`).join('') : '<tr><td colspan="4" class="py-8 text-center text-gray-500">No custom symbols yet.</td></tr>';
         const pagerBox = document.getElementById('sym-pager') || (() => {
             const d = document.createElement('div'); d.id = 'sym-pager'; d.className = 'p-4';
             box.parentElement.appendChild(d); return d;
@@ -1738,6 +1776,7 @@ async function renderSymbols() {
     if(btn)btn.classList.add('active');
     closeMobileSidebar();
     document.getElementById('page-title').textContent=name.charAt(0).toUpperCase()+name.slice(1);
+    initAdminAccordions('tab-settings');initAdminAccordions('tab-visits');
     if(name==='visits')renderVisits();
     if(name==='symbols')renderSymbols();
     if(name==='subscribers')renderSubscribers();
@@ -1761,6 +1800,7 @@ window.adminTab = async function(name, btn){
     if (btn) btn.classList.add('active');
     if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
     var title = document.getElementById('page-title'); if (title) title.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    if (typeof initAdminAccordions === 'function') { initAdminAccordions('tab-settings'); initAdminAccordions('tab-visits'); }
     if (name === 'visits' && typeof renderVisits === 'function') renderVisits();
     if (name === 'symbols' && typeof renderSymbols === 'function') renderSymbols();
     if (name === 'subscribers' && typeof renderSubscribers === 'function') renderSubscribers();

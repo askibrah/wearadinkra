@@ -51,7 +51,7 @@
         var ROWS_BOTTOM = ROW_START + Math.max(1, items.length) * ROW_H;
         var TOTALS_Y = ROWS_BOTTOM + 46;
         var FOOTER_Y = TOTALS_Y + 96;
-        var H = FOOTER_Y + 74;
+        var H = FOOTER_Y + 160;
         var scale = 2;
 
         var canvas = document.createElement('canvas');
@@ -101,9 +101,9 @@
 
             if (logoImg && logoImg.complete && logoImg.naturalWidth) {
                 try { ctx.drawImage(logoImg, PAD, 34, 70, 70); } catch (e) { /* skip logo */ }
-                text('Wear Adinkra', PAD + 84, 74, { color: '#FFFFFF', weight: '700', size: 28 });
+                text('wearadinkra', PAD + 84, 74, { color: '#FFFFFF', weight: '700', size: 28 });
             } else {
-                text('Wear Adinkra', PAD, 78, { color: '#FFFFFF', weight: '700', size: 30 });
+                text('wearadinkra', PAD, 78, { color: '#FFFFFF', weight: '700', size: 30 });
             }
             text('Our heritage lives on…!', logoImg ? PAD + 86 : PAD, logoImg ? 100 : 104,
                 { color: LIGHT, size: 12 });
@@ -166,12 +166,15 @@
             /* Footer */
             line(PAD, FOOTER_Y - 22, W - PAD, FOOTER_Y - 22, LINE, 1);
             text('Thank you for wearing Adinkra.', W / 2, FOOTER_Y, { align: 'center', size: 12, color: NAVY, weight: '700' });
-            text('Made with love in Accra, Ghana.', W / 2, FOOTER_Y + 20, { align: 'center', size: 11, color: MUTED });
-            text('Tracking number: ' + (order.id || '—'), W / 2, FOOTER_Y + 42, { align: 'center', size: 11, color: MUTED });
+            text('Phone: +233 277 962 888  ·  +233 233 962 888', W / 2, FOOTER_Y + 22, { align: 'center', size: 11, color: MUTED });
+            text('Email: info@wearadinkrah.com', W / 2, FOOTER_Y + 42, { align: 'center', size: 11, color: MUTED });
+            text('Address: Area 3, Near Coronation Park Main Gate.', W / 2, FOOTER_Y + 62, { align: 'center', size: 11, color: MUTED });
+            text('Sunyani, Bono Region, Ghana', W / 2, FOOTER_Y + 80, { align: 'center', size: 11, color: MUTED });
+            text('Tracking number: ' + (order.id || '—'), W / 2, FOOTER_Y + 104, { align: 'center', size: 11, color: MUTED });
 
             /* Download */
             var safeId = String(order.id || 'receipt').replace(/[^A-Za-z0-9-]/g, '');
-            var filename = 'Wear-Adinkra-Receipt-' + safeId + '.png';
+            var filename = 'wearadinkra-receipt-' + safeId + '.png';
             try {
                 canvas.toBlob(function (blob) {
                     if (!blob) return;

@@ -220,7 +220,7 @@ function wa_email_layout(string $title, string $preheader, string $bodyHtml): st
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;border:1px solid #e8e1d7;">'
         . '<tr><td>' . $kente . '</td></tr>'
         . '<tr><td style="background:#ffffff;padding:30px 24px;text-align:center;">'
-        . '<img src="' . htmlspecialchars($logo) . '" alt="Wear Adinkra" width="76" height="76" style="display:block;margin:0 auto 12px;width:76px;height:76px;border-radius:50%;background:#ffffff;padding:6px;">'
+        . '<img src="' . htmlspecialchars($logo) . '" alt="wearadinkra" width="76" height="76" style="display:block;margin:0 auto 12px;width:76px;height:76px;border-radius:50%;background:#ffffff;padding:6px;">'
         . '<div style="font-size:28px;letter-spacing:1px;color:#0B132B;">wearadinkra</div>'
         . '<div style="display:inline-block;margin-top:10px;padding:4px 12px;background:#0B132B;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#ffffff;">Our Heritage Lives On&hellip;</div>'
         . '</td></tr>'
@@ -228,12 +228,15 @@ function wa_email_layout(string $title, string $preheader, string $bodyHtml): st
         . '<tr><td style="padding:36px 32px 28px;">' . $bodyHtml . '</td></tr>'
         . '<tr><td>' . $kente . '</td></tr>'
         . '<tr><td style="padding:22px 32px;background:#fbfaf8;border-top:1px solid #ece6dd;text-align:center;">'
-        . '<div style="font-size:14px;color:#1C5D99;margin-bottom:6px;">Our heritage lives on</div>'
-        . '<div style="font-size:12px;color:#6b7280;line-height:1.6;">wearadinkra<br>'
-        . 'Address Area 3, Near Coronation Park Main Gate.<br>'
-        . 'Sunyani, Bono Region, Ghana<br>'
-        . '<a href="' . htmlspecialchars($home) . '" style="color:#1C5D99;text-decoration:none;">' . htmlspecialchars($home) . '</a></div>'
-        . '<div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9ca3af;margin-top:12px;">Powered by WearAdinkra</div>'
+        . '<div style="font-size:14px;color:#1C5D99;margin-bottom:10px;">Our heritage lives on</div>'
+        . '<div style="font-size:12px;color:#6b7280;line-height:1.7;">'
+        . '<div style="font-weight:600;color:#0B132B;">wearadinkra</div>'
+        . '<div style="margin-top:6px;">Phone:<br><a href="tel:+233277962888" style="color:#1C5D99;text-decoration:none;">+233 277 962 888</a><br><a href="tel:+233233962888" style="color:#1C5D99;text-decoration:none;">+233 233 962 888</a></div>'
+        . '<div style="margin-top:6px;">Email:<br><a href="mailto:info@wearadinkrah.com" style="color:#1C5D99;text-decoration:none;">info@wearadinkrah.com</a></div>'
+        . '<div style="margin-top:6px;">Address:<br>Area 3, Near Coronation Park Main Gate.<br>Sunyani, Bono Region, Ghana</div>'
+        . '<div style="margin-top:6px;"><a href="' . htmlspecialchars($home) . '" style="color:#1C5D99;text-decoration:none;">' . htmlspecialchars($home) . '</a></div>'
+        . '</div>'
+        . '<div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9ca3af;margin-top:12px;">Powered by wearadinkra</div>'
         . '</td></tr>'
         . '</table></td></tr></table></body></html>';
 }
@@ -241,30 +244,30 @@ function wa_email_layout(string $title, string $preheader, string $bodyHtml): st
 /** Verification code email (password reset / OTP). */
 function wa_email_otp_html(string $name, string $otp, int $minutes = 10): string
 {
-    $subject = 'Your Wear Adinkra verification code';
+    $subject = 'Your wearadinkra verification code';
     $body = <<<HTML
 <p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;">Account Security</p>
 <h1 style="margin:0 0 16px;font-size:30px;line-height:1.2;color:#0B132B;font-weight:normal;">Your verification code</h1>
-<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#374151;">Hi {$name}, use the code below to continue your Wear Adinkra experience. This is the same code we send to your phone by SMS.</p>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#374151;">Hi {$name}, use the code below to continue your wearadinkra experience. This is the same code we send to your phone by SMS.</p>
 <div style="margin:0 0 24px;padding:24px;text-align:center;background:#f8fbff;border:1px solid #dbeafe;border-top:4px solid #1C5D99;">
   <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;margin-bottom:10px;">One-Time Code</div>
   <div style="font-size:38px;letter-spacing:10px;font-weight:bold;color:#0B132B;">{$otp}</div>
 </div>
 <p style="margin:0;font-size:13px;line-height:1.7;color:#6b7280;">This code expires in {$minutes} minutes. If you did not request it, you can safely ignore this email.</p>
 HTML;
-    return wa_email_layout($subject, 'Your Wear Adinkra verification code is ' . $otp, $body);
+    return wa_email_layout($subject, 'Your wearadinkra verification code is ' . $otp, $body);
 }
 
 function wa_email_otp(string $to, string $name, string $otp, int $minutes = 10): bool
 {
-    return wa_send_email($to, 'Your Wear Adinkra verification code', wa_email_otp_html($name, $otp, $minutes));
+    return wa_send_email($to, 'Your wearadinkra verification code', wa_email_otp_html($name, $otp, $minutes));
 }
 
 /** Activation email — includes the same OTP sent by SMS plus the activation link. */
 function wa_email_activation_html(string $name, string $token, string $otp = ''): string
 {
     $link = rtrim(APP_URL, '/') . '/activate.html?token=' . urlencode($token);
-    $subject = 'Activate your Wear Adinkra account';
+    $subject = 'Activate your wearadinkra account';
     $otpBlock = '';
     if ($otp !== '') {
         $otpBlock = <<<HTML
@@ -278,25 +281,25 @@ HTML;
     $body = <<<HTML
 <p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;">Welcome to the Collection</p>
 <h1 style="margin:0 0 16px;font-size:32px;line-height:1.2;color:#0B132B;font-weight:normal;">Welcome, {$name}</h1>
-<p style="margin:0 0 24px;font-size:15px;line-height:1.8;color:#374151;">Your Wear Adinkra account is almost ready. Use the code below (the same one sent by SMS) or activate directly to step into a world where Ghanaian heritage meets modern fashion.</p>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.8;color:#374151;">Your wearadinkra account is almost ready. Use the code below (the same one sent by SMS) or activate directly to step into a world where Ghanaian heritage meets modern fashion.</p>
 {$otpBlock}
 <p style="margin:0 0 24px;text-align:center;">
   <a href="{$link}" style="display:inline-block;background:#0B132B;color:#ffffff;text-decoration:none;padding:15px 30px;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;">Activate Account</a>
 </p>
 <p style="margin:0;font-size:12px;line-height:1.7;color:#6b7280;">If the button does not work, copy this link:<br><a href="{$link}" style="color:#1C5D99;word-break:break-all;">{$link}</a></p>
 HTML;
-    return wa_email_layout($subject, 'Activate your Wear Adinkra account and get your code', $body);
+    return wa_email_layout($subject, 'Activate your wearadinkra account and get your code', $body);
 }
 
 function wa_email_activation(string $to, string $name, string $token, string $otp = ''): bool
 {
-    return wa_send_email($to, 'Activate your Wear Adinkra account', wa_email_activation_html($name, $token, $otp));
+    return wa_send_email($to, 'Activate your wearadinkra account', wa_email_activation_html($name, $token, $otp));
 }
 
 /** Order confirmation email. */
 function wa_email_order(string $to, string $name, string $orderId, float $total, string $method, string $items): bool
 {
-    $subject = 'Your Wear Adinkra order ' . $orderId;
+    $subject = 'Your wearadinkra order ' . $orderId;
     $body = '<p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;">Order Confirmed</p>'
         . '<h1 style="margin:0 0 16px;font-size:30px;line-height:1.2;color:#0B132B;font-weight:normal;">Thank you, ' . htmlspecialchars($name) . '</h1>'
         . '<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#374151;">Your order has been received. We are preparing it with care.</p>'
@@ -307,17 +310,17 @@ function wa_email_order(string $to, string $name, string $orderId, float $total,
         . '<tr><td style="padding:12px 0;color:#6b7280;">Total</td><td style="padding:12px 0;text-align:right;font-weight:bold;color:#1C5D99;font-size:16px;">GH&#8373; ' . number_format($total, 2) . '</td></tr>'
         . '</table>'
         . '<p style="margin:0;font-size:13px;line-height:1.7;color:#6b7280;">We will notify you when your order ships. Thank you for wearing your culture.</p>';
-    return wa_send_email($to, $subject, wa_email_layout($subject, 'Your Wear Adinkra order ' . $orderId . ' was received', $body));
+    return wa_send_email($to, $subject, wa_email_layout($subject, 'Your wearadinkra order ' . $orderId . ' was received', $body));
 }
 
 /** Admin password reset email — same branded layout as customer emails. */
 function wa_email_admin_reset(string $to, string $name, string $link): bool
 {
-    $subject = 'Reset your Wear Adinkra admin password';
+    $subject = 'Reset your wearadinkra admin password';
     $body = <<<HTML
 <p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;">Admin Security</p>
 <h1 style="margin:0 0 16px;font-size:30px;line-height:1.2;color:#0B132B;font-weight:normal;">Password reset requested</h1>
-<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#374151;">Hi {$name}, use the button below to choose a new password for your Wear Adinkra admin account.</p>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#374151;">Hi {$name}, use the button below to choose a new password for your wearadinkra admin account.</p>
 <p style="margin:0 0 24px;text-align:center;">
   <a href="{$link}" style="display:inline-block;background:#0B132B;color:#ffffff;text-decoration:none;padding:15px 30px;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;">Reset password</a>
 </p>
@@ -359,20 +362,20 @@ HTML;
 /** Newsletter email to one subscriber. */
 function wa_email_newsletter(string $to, string $subject, string $message): bool
 {
-    $body = '<p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;">Wear Adinkra Newsletter</p>'
+    $body = '<p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;">wearadinkra Newsletter</p>'
         . '<h1 style="margin:0 0 20px;font-size:28px;line-height:1.2;color:#0B132B;font-weight:normal;">' . htmlspecialchars($subject) . '</h1>'
         . '<div style="font-size:15px;line-height:1.8;color:#374151;">' . nl2br(htmlspecialchars($message)) . '</div>'
-        . '<p style="margin-top:28px;font-size:12px;color:#6b7280;">You are receiving this because you subscribed to the Wear Adinkra newsletter.</p>';
+        . '<p style="margin-top:28px;font-size:12px;color:#6b7280;">You are receiving this because you subscribed to the wearadinkra newsletter.</p>';
     return wa_send_email($to, $subject, wa_email_layout($subject, $subject, $body));
 }
 
 /** Admin new-order alert email. */
 function wa_email_admin_order(string $to, string $orderId, string $customer, string $email, string $phone, float $total, string $method, string $items): bool
 {
-    $subject = 'New Wear Adinkra order ' . $orderId;
+    $subject = 'New wearadinkra order ' . $orderId;
     $body = '<p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;">New Order Alert</p>'
         . '<h1 style="margin:0 0 16px;font-size:30px;line-height:1.2;color:#0B132B;font-weight:normal;">New order received</h1>'
-        . '<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#374151;">A customer has placed an order on Wear Adinkra.</p>'
+        . '<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#374151;">A customer has placed an order on wearadinkra.</p>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 24px;font-size:14px;">'
         . '<tr><td style="padding:10px 0;border-bottom:1px solid #ece6dd;color:#6b7280;">Order</td><td style="padding:10px 0;border-bottom:1px solid #ece6dd;text-align:right;font-weight:bold;">' . htmlspecialchars($orderId) . '</td></tr>'
         . '<tr><td style="padding:10px 0;border-bottom:1px solid #ece6dd;color:#6b7280;">Customer</td><td style="padding:10px 0;border-bottom:1px solid #ece6dd;text-align:right;">' . htmlspecialchars($customer) . '</td></tr>'
@@ -395,12 +398,12 @@ function wa_email_promotion_html(string $name, string $type, int $discount, stri
     };
     $startText = $fmtDate($start);
     $endText = $fmtDate($end);
-    $subject = $type . ' is here — ' . $discount . '% off at Wear Adinkra';
+    $subject = $type . ' is here — ' . $discount . '% off at wearadinkra';
     $shopUrl = rtrim(APP_URL, '/') . '/index.html#shop';
     $body = <<<HTML
 <p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1C5D99;">Special Promotion</p>
 <h1 style="margin:0 0 16px;font-size:32px;line-height:1.2;color:#0B132B;font-weight:normal;">{$type} starts now</h1>
-<p style="margin:0 0 24px;font-size:15px;line-height:1.8;color:#374151;">Hi {$name}, something special just dropped at Wear Adinkra. Wear your culture for less while this promotion lasts.</p>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.8;color:#374151;">Hi {$name}, something special just dropped at wearadinkra. Wear your culture for less while this promotion lasts.</p>
 <div style="margin:0 0 26px;padding:24px;text-align:center;background:#0B132B;border-top:4px solid #1C5D99;">
   <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8CB9E8;margin-bottom:6px;">Promotion type</div>
   <div style="font-size:26px;color:#ffffff;margin-bottom:14px;">{$type}</div>
@@ -423,6 +426,6 @@ HTML;
 
 function wa_email_promotion(string $to, string $name, string $type, int $discount, string $start, string $end, string $productName = 'All products'): bool
 {
-    $subject = $type . ' is here — ' . $discount . '% off at Wear Adinkra';
+    $subject = $type . ' is here — ' . $discount . '% off at wearadinkra';
     return wa_send_email($to, $subject, wa_email_promotion_html($name, $type, $discount, $start, $end, $productName));
 }
