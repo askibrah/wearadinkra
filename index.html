@@ -1351,7 +1351,7 @@
                     <p class="text-[10px] uppercase tracking-[0.3em] text-brand-sea mb-2">Adinkra Symbol</p>
                     <h3 id="adinkra-detail-name" class="font-serif text-2xl text-brand-dark mb-2"></h3>
                     <p id="adinkra-detail-meaning" class="text-sm text-gray-600 leading-relaxed"></p>
-                    <p class="mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-400">Powered by WearAdinkra</p>
+                    <p class="mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-400">Powered by wearadinkra</p>
                 </div>
                 <div class="relative" id="adinkra-carousel" onmouseenter="stopAdinkraAuto()" onmouseleave="startAdinkraAuto()">
                     <button onclick="moveAdinkra(-1)" class="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white shadow-lg text-brand-dark flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
@@ -1359,7 +1359,7 @@
                     <button onclick="moveAdinkra(1)" class="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white shadow-lg text-brand-dark flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
                 </div>
                 <div id="adinkra-dots" class="flex justify-center gap-2 mt-4 flex-wrap px-4"></div>
-                <p class="text-center text-[10px] uppercase tracking-[0.2em] text-gray-400 mt-3">Powered by WearAdinkra</p>
+                <p class="text-center text-[10px] uppercase tracking-[0.2em] text-gray-400 mt-3">Powered by wearadinkra</p>
             </div>
         </section>
 
@@ -1637,7 +1637,7 @@
                             <button onclick="openAccountSection('profile','Profile')" class="border border-brand-dark py-4 text-sm uppercase tracking-wider hover:bg-brand-dark hover:text-white transition-colors"><i class="fa-solid fa-user-gear mb-2 block text-lg"></i> Profile</button>
                         </div>
                     </div>
-                    <div class="bg-white border border-gray-200 p-8" style="background-image:url('assets/svg/adinkra-bg.svg');background-size:120px">
+                    <div class="bg-white border border-gray-200 p-8">
                         <h2 class="font-serif text-2xl text-brand-dark mb-4">Wear your heritage</h2>
                         <p class="text-gray-600 text-sm leading-relaxed">Every Adinkra symbol carries a truth. Discover the stories behind the symbols in your wardrobe and find your next piece.</p>
                         <button onclick="showPage('story')" class="mt-6 bg-brand-sea text-white px-6 py-3 text-xs uppercase tracking-widest hover:bg-brand-dark transition-colors">Our Story</button>
@@ -3061,10 +3061,14 @@
                 waRenderColorOptions(colors, selectedColor);
             });
 
-            // Similar products
-            const similar = products.filter(p => p.id !== id && p.category === product.category).slice(0, 4);
+            // Similar products — always show garment images, preferring the same category.
+            const sameCategory = products.filter(p => p.id !== id && p.category === product.category);
+            const otherProducts = products.filter(p => p.id !== id && p.category !== product.category);
+            const similar = [...sameCategory, ...otherProducts].slice(0, 4);
             const simContainer = document.getElementById('similar-products');
-            if (simContainer) simContainer.innerHTML = similar.map(generateProductHTML).join('');
+            if (simContainer) simContainer.innerHTML = similar.length
+                ? similar.map(generateProductHTML).join('')
+                : '<p class="text-sm text-gray-500 col-span-full">More garments coming soon.</p>';
 
             renderSymbolOptions();
             renderReviews(product);
