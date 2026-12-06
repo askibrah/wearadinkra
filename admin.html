@@ -179,9 +179,10 @@
                 <div class="relative">
                     <button onclick="toggleNotifications()" class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50 relative" title="Notifications"><i class="fa-regular fa-bell"></i><span id="notif-badge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span></button>
                     <div id="notif-panel" class="hidden bg-white border border-gray-200 shadow-2xl z-[60]">
-                        <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center"><p class="text-sm font-bold text-[#0B132B]">Notifications <span id="notif-count" class="text-xs font-normal text-gray-400"></span></p><button onclick="markNotificationsSeen()" class="text-xs text-brand-sea">Mark all read</button></div>
+                        <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center"><p class="text-sm font-bold text-[#0B132B]">Notifications <span id="notif-count" class="text-xs font-normal text-gray-400"></span></p><div class="flex items-center gap-3"><button onclick="markNotificationsSeen()" class="text-xs text-brand-sea">Mark all read</button><button onclick="closeNotifications()" class="md:hidden text-gray-500 text-lg leading-none" aria-label="Close notifications"><i class="fa-solid fa-xmark"></i></button></div></div>
                         <div id="notif-list" class="max-h-80 overflow-y-auto"></div>
                     </div>
+                    <div id="notif-overlay" class="hidden fixed inset-0 bg-black/40 z-[119] md:hidden" onclick="closeNotifications()"></div>
                 </div>
                 <button onclick="toggleAdminMode()" class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50" title="Toggle light / dark mode"><i id="admin-mode-icon" class="fa-regular fa-moon"></i></button><span class="w-9 h-9 rounded-full bg-brand-sea text-white flex items-center justify-center text-xs font-bold" id="admin-avatar">A</span></div>
         </header>
@@ -1534,15 +1535,27 @@ async function checkNotifications(){
 function dismissNotification(el,key,page){
     saveReadNotif(key);
     if(el)el.remove();
-    const panel=document.getElementById('notif-panel');
-    if(panel)panel.classList.add('hidden');
+    closeNotifications();
     checkNotifications();
     const btn=Array.from(document.querySelectorAll('.nav-item')).find(b=>b.textContent.trim().toLowerCase().includes(page));
     if(btn)btn.click();
 }
-function toggleNotifications(){const p=document.getElementById('notif-panel');if(p)p.classList.toggle('hidden');}
+function closeNotifications(){
+    const p=document.getElementById('notif-panel');
+    const o=document.getElementById('notif-overlay');
+    if(p)p.classList.add('hidden');
+    if(o)o.classList.add('hidden');
+}
+function toggleNotifications(){
+    const p=document.getElementById('notif-panel');
+    const o=document.getElementById('notif-overlay');
+    if(!p)return;
+    const opening=p.classList.contains('hidden');
+    p.classList.toggle('hidden');
+    if(o)o.classList.toggle('hidden',!opening);
+}
 function goToNotification(page){
-    document.getElementById('notif-panel').classList.add('hidden');
+    closeNotifications();
     const btn=Array.from(document.querySelectorAll('.nav-item')).find(b=>b.textContent.trim().toLowerCase().includes(page));
     if(btn)btn.click();
 }
