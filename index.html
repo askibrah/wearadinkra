@@ -3190,6 +3190,7 @@
                 waRenderAtcColorOptions(colors, chosen);
             });
             document.getElementById('atc-image').src = product.image || '';
+            atcShowColorImage(atcState.color, ++waColorRequest);
             document.getElementById('atc-name').textContent = product.name;
             document.getElementById('atc-price').textContent = formatPrice(product.price);
             const atcDesc = document.getElementById('atc-description');
@@ -4777,6 +4778,7 @@
             if (label) label.textContent = btn.dataset.color;
             const wrap = document.getElementById('atc-custom-color-wrap');
             if (wrap) wrap.style.background = '';
+            atcShowColorImage(btn.dataset.color, ++waColorRequest);
         }
         function initAtcCustomColor() {
             const input = document.getElementById('atc-custom-color');
@@ -4791,6 +4793,7 @@
                 if (wrap) wrap.style.background = this.value;
                 const label = document.getElementById('atc-color-label');
                 if (label) label.textContent = 'Custom ' + this.value.toUpperCase();
+                atcShowColorImage(this.value.toUpperCase(), ++waColorRequest);
             });
         }
         async function waApplyColorImageSmart(color, requestId, product) {
@@ -4808,6 +4811,29 @@
                 }
             }
             return false;
+        }
+        async function waFindColorImageSmart(product, color, requestId) {
+            if (!product) return '';
+            const gallery = (product.images && product.images.length) ? product.images : (product.image ? [product.image] : []);
+            for (const src of gallery) {
+                const explicit = waImageExplicitColors(src);
+                if (explicit.length && !explicit.some(c => waColorMatch(c, color))) continue;
+                const label = (product.image_colors || [])[gallery.indexOf(src)];
+                if (label && !waColorMatch(label, color)) continue;
+                const detected = await waDetectImageColor(src);
+                if (detected && waColorMatch(detected, color) && requestId === waColorRequest) return src;
+            }
+            return '';
+        }
+        function atcShowColorImage(color, requestId) {
+            const img = document.getElementById('atc-image');
+            const product = products.find(p => p.id === (atcState && atcState.productId));
+            if (!img || !product || !color) return;
+            const direct = waFindColorImage(product, color);
+            if (direct) { img.src = direct; return; }
+            waFindColorImageSmart(product, color, requestId).then(found => {
+                if (found && requestId === waColorRequest) img.src = found;
+            });
         }
         function waApplyColorImage(color) {
             const requestId = ++waColorRequest;

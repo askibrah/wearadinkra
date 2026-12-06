@@ -38,6 +38,8 @@
         aside.collapsed button i { flex-shrink:0; }
         #admin-sidebar > div:first-child { position: relative; }
         #admin-sidebar > div:first-child > button { position:absolute; right:-14px; top:50%; transform:translateY(-50%); z-index:70; box-shadow:0 6px 18px rgba(11,19,43,0.55); outline:2px solid rgba(255,255,255,0.12); }
+        .hide-scrollbar { scrollbar-width:none; }
+        .hide-scrollbar::-webkit-scrollbar { display:none; }
         .accordion-card > .accordion-head { cursor:pointer; user-select:none; }
         .accordion-card > .accordion-head:focus-visible { outline:2px solid #1C5D99; outline-offset:2px; }
         .accordion-card .accordion-caret { transition:transform .2s ease; }
@@ -262,13 +264,13 @@
                 </div>
             </div>
             <div id="tab-settings" class="tab-panel hidden">
-                <div class="flex gap-2 mb-6 border-b border-gray-200 pb-3">
-                    <button onclick="settingsPane('seo',this)" class="settings-tab px-5 py-2 text-xs uppercase tracking-wider bg-brand-dark text-white">SEO Settings</button>
-                    <button onclick="settingsPane('signin',this)" class="settings-tab px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">Sign-in</button>
-                    <button onclick="settingsPane('notif',this)" class="settings-tab px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">Notifications</button>
-                    <button onclick="settingsPane('account',this)" class="settings-tab px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">Account</button>
-                    <button onclick="settingsPane('newsletter',this)" class="settings-tab px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">Send News Letters</button>
-                    <button onclick="settingsPane('sms',this)" class="settings-tab px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">SMS Users</button>
+                <div class="flex gap-2 mb-6 border-b border-gray-200 pb-3 overflow-x-auto hide-scrollbar">
+                    <button onclick="settingsPane('seo',this)" class="settings-tab shrink-0 whitespace-nowrap px-5 py-2 text-xs uppercase tracking-wider bg-brand-dark text-white">SEO Settings</button>
+                    <button onclick="settingsPane('signin',this)" class="settings-tab shrink-0 whitespace-nowrap px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">Sign-in</button>
+                    <button onclick="settingsPane('notif',this)" class="settings-tab shrink-0 whitespace-nowrap px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">Notifications</button>
+                    <button onclick="settingsPane('account',this)" class="settings-tab shrink-0 whitespace-nowrap px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">Account</button>
+                    <button onclick="settingsPane('newsletter',this)" class="settings-tab shrink-0 whitespace-nowrap px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">Send News Letters</button>
+                    <button onclick="settingsPane('sms',this)" class="settings-tab shrink-0 whitespace-nowrap px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50">SMS Users</button>
                 </div>
                 <form onsubmit="saveSettings(event)" class="space-y-6">
                     <div id="set-pane-seo" class="settings-pane space-y-6">
@@ -1326,8 +1328,8 @@ async function settingsPane(name,btn){
     document.querySelectorAll('.settings-pane').forEach(p=>p.classList.add('hidden'));
     const pane=document.getElementById('set-pane-'+name);
     if(pane)pane.classList.remove('hidden');
-    document.querySelectorAll('.settings-tab').forEach(t=>{t.className='settings-tab px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50';});
-    if(btn)btn.className='settings-tab px-5 py-2 text-xs uppercase tracking-wider bg-brand-dark text-white';
+    document.querySelectorAll('.settings-tab').forEach(t=>{t.className='settings-tab shrink-0 whitespace-nowrap px-5 py-2 text-xs uppercase tracking-wider border border-gray-300 hover:bg-gray-50';});
+    if(btn)btn.className='settings-tab shrink-0 whitespace-nowrap px-5 py-2 text-xs uppercase tracking-wider bg-brand-dark text-white';
 }
 let seoSettings={};
 async function sendSmsToUsers() {
@@ -1722,7 +1724,7 @@ async function renderSymbols() {
         const sp = paginate(list, symPage, 4);
         const totalEl = document.getElementById('sym-total');
         if (totalEl) totalEl.textContent = list.length ? '(' + list.length + ' total)' : '';
-        box.innerHTML = sp.rows.length ? sp.rows.map(s => `<tr class="border-b border-gray-100 last:border-0"><td class="py-3 px-2"><img src="${esc(s.image)}" alt="${esc(s.name)}" class="w-12 h-12 object-contain bg-gray-50 border border-gray-200"></td><td class="py-3 px-2 font-medium text-brand-dark">${esc(s.name)}</td><td class="py-3 px-2 text-gray-600" title="${esc(s.description || '')}">${esc(shortText(s.description || '—', 50))}</td><td class="py-3 px-2"><div class="flex justify-end gap-2"><button type="button" onclick="editSymbol(${s.id})" title="Edit" aria-label="Edit ${esc(s.name)}" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-brand-sea hover:bg-brand-sea hover:text-white transition-colors"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="deleteSymbol(${s.id})" title="Delete" aria-label="Delete ${esc(s.name)}" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-red-600 hover:bg-red-600 hover:text-white transition-colors"><i class="fa-solid fa-trash text-xs"></i></button><button type="button" onclick="downloadSymbolPng(${s.id})" title="Download PNG" aria-label="Download ${esc(s.name)} as PNG" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-brand-sea hover:bg-brand-sea hover:text-white transition-colors"><i class="fa-solid fa-download text-xs"></i></button></div></td></tr>`).join('') : '<tr><td colspan="4" class="py-8 text-center text-gray-500">No custom symbols yet.</td></tr>';
+        box.innerHTML = sp.rows.length ? sp.rows.map(s => `<tr class="border-b border-gray-100 last:border-0"><td class="py-3 px-2"><img src="${esc(s.image)}" alt="${esc(s.name)}" class="w-12 h-12 object-contain bg-gray-50 border border-gray-200"></td><td class="py-3 px-2 font-medium text-brand-dark">${esc(s.name)}</td><td class="py-3 px-2 text-gray-600 max-w-[220px] truncate" title="${esc(s.description || '')}">${esc(shortText(s.description || '—', 38))}</td><td class="py-3 px-2"><div class="flex justify-end gap-2"><button type="button" onclick="editSymbol(${s.id})" title="Edit" aria-label="Edit ${esc(s.name)}" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-brand-sea hover:bg-brand-sea hover:text-white transition-colors"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="deleteSymbol(${s.id})" title="Delete" aria-label="Delete ${esc(s.name)}" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-red-600 hover:bg-red-600 hover:text-white transition-colors"><i class="fa-solid fa-trash text-xs"></i></button><button type="button" onclick="downloadSymbolPng(${s.id})" title="Download PNG" aria-label="Download ${esc(s.name)} as PNG" class="plain-btn w-8 h-8 flex items-center justify-center border border-gray-200 text-brand-sea hover:bg-brand-sea hover:text-white transition-colors"><i class="fa-solid fa-download text-xs"></i></button></div></td></tr>`).join('') : '<tr><td colspan="4" class="py-8 text-center text-gray-500">No custom symbols yet.</td></tr>';
         const pagerBox = document.getElementById('sym-pager') || (() => {
             const d = document.createElement('div'); d.id = 'sym-pager'; d.className = 'p-4';
             box.parentElement.appendChild(d); return d;
