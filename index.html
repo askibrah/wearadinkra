@@ -1894,6 +1894,17 @@
                     <div><p id="atc-name" class="font-semibold text-brand-dark"></p><p id="atc-price" class="text-sm text-brand-sea"></p></div>
                 </div>
                 <div>
+                    <p class="text-sm font-medium text-brand-dark mb-2">Pick your prefered colour</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span id="atc-color-buttons" class="flex flex-wrap items-center gap-3"></span>
+                        <label title="Choose your own colour" class="relative w-8 h-8 rounded-full border-2 border-dashed border-brand-sea overflow-hidden cursor-pointer flex items-center justify-center bg-white" id="atc-custom-color-wrap">
+                            <i class="fa-solid fa-plus text-brand-sea text-xs pointer-events-none"></i>
+                            <input type="color" id="atc-custom-color" value="#8CB9E8" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" aria-label="Choose a custom colour">
+                        </label>
+                        <span id="atc-color-label" class="text-xs text-gray-500 ml-1">Select Custom color</span>
+                    </div>
+                </div>
+                <div>
                     <p class="text-sm font-medium text-brand-dark mb-2">Choose size</p>
                     <div id="atc-sizes" class="flex flex-wrap gap-2"></div>
                     <p id="atc-size-hint" class="text-xs text-red-600 mt-2 hidden">Please choose a size first.</p>
@@ -3164,9 +3175,20 @@
             atcState = {
                 productId, quantity, isKids, free: false,
                 size: adultSizes[0] || '',
+                color: '',
                 kidAge: '', kidSex: '',
                 symbol: (adinkraSymbols[0] && adinkraSymbols[0].name) || ''
             };
+            const initialColors = waExplicitProductColors(product);
+            atcState.color = initialColors[0] || '';
+            waRenderAtcColorOptions(initialColors, atcState.color);
+            initAtcCustomColor();
+            waAvailableProductColors(product).then(colors => {
+                if (!atcState || atcState.productId !== productId || !colors.length) return;
+                const chosen = atcState.color && colors.includes(atcState.color) ? atcState.color : (colors[0] || atcState.color);
+                atcState.color = chosen;
+                waRenderAtcColorOptions(colors, chosen);
+            });
             document.getElementById('atc-image').src = product.image || '';
             document.getElementById('atc-name').textContent = product.name;
             document.getElementById('atc-price').textContent = formatPrice(product.price);
@@ -3238,14 +3260,14 @@
             }
             const state = atcState;
             closeAddToCartModal();
-            addToCartNow(state.productId, state.quantity, { size: state.size, symbol: state.symbol, kidAge: state.kidAge, kidSex: state.kidSex });
+            addToCartNow(state.productId, state.quantity, { size: state.size, color: state.color, symbol: state.symbol, kidAge: state.kidAge, kidSex: state.kidSex });
         }
         function addToCart(productId, quantity = 1) { openAddToCartModal(productId, quantity); }
         function addToCartNow(productId, quantity = 1, choice = {}) {
             const product = products.find(p => p.id === productId);
             if (!product || (product.stock || 0) <= 0) return;
             const symbol = choice.symbol || '';
-            const color = selectedColor || 'White';
+            const color = choice.color || selectedColor || 'White';
             const size = choice.size || 'M';
             const kidAge = choice.kidAge || '';
             const kidSex = choice.kidSex || '';
@@ -4727,6 +4749,49 @@
             });
             const label = document.getElementById('color-label');
             if (label) label.textContent = selected || 'Select Custom color';
+        }
+        function waRenderAtcColorOptions(colors, selected) {
+            const box = document.getElementById('atc-color-buttons');
+            if (!box) return;
+            box.innerHTML = colors.map(c =>
+                '<button type="button" onclick="selectAtcColor(this)" title="' + escapeHtml(c) + '" class="color-btn w-8 h-8 rounded-full border-2 ' + (c === selected ? 'ring-2 ring-offset-2 ring-brand-dark' : 'border-gray-400') + ' focus:outline-none" style="background:' + COLOR_HEX[c] + '" data-color="' + escapeHtml(c) + '"></button>'
+            ).join('');
+            box.querySelectorAll('.color-btn').forEach(b => {
+                const on = b.dataset.color === selected;
+                b.classList.toggle('ring-2', on);
+                b.classList.toggle('ring-offset-2', on);
+                b.classList.toggle('ring-brand-dark', on);
+            });
+            const label = document.getElementById('atc-color-label');
+            if (label) label.textContent = selected || 'Select Custom color';
+            const wrap = document.getElementById('atc-custom-color-wrap');
+            if (wrap) wrap.style.background = '';
+        }
+        function selectAtcColor(btn) {
+            document.querySelectorAll('#atc-color-buttons .color-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-offset-2', 'ring-brand-dark', 'ring-brand-sea', 'ring-brand-light');
+            });
+            btn.classList.add('ring-2', 'ring-offset-2', 'ring-brand-dark');
+            if (atcState) atcState.color = btn.dataset.color;
+            const label = document.getElementById('atc-color-label');
+            if (label) label.textContent = btn.dataset.color;
+            const wrap = document.getElementById('atc-custom-color-wrap');
+            if (wrap) wrap.style.background = '';
+        }
+        function initAtcCustomColor() {
+            const input = document.getElementById('atc-custom-color');
+            if (!input || input.dataset.bound) return;
+            input.dataset.bound = '1';
+            input.addEventListener('input', function () {
+                document.querySelectorAll('#atc-color-buttons .color-btn').forEach(b => {
+                    b.classList.remove('ring-2', 'ring-offset-2', 'ring-brand-dark', 'ring-brand-sea', 'ring-brand-light');
+                });
+                if (atcState) atcState.color = this.value.toUpperCase();
+                const wrap = document.getElementById('atc-custom-color-wrap');
+                if (wrap) wrap.style.background = this.value;
+                const label = document.getElementById('atc-color-label');
+                if (label) label.textContent = 'Custom ' + this.value.toUpperCase();
+            });
         }
         async function waApplyColorImageSmart(color, requestId, product) {
             if (!product) return false;
