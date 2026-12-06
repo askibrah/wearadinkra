@@ -74,7 +74,20 @@
             header p { display:none !important; }
             .card { border-radius:0 !important; }
             .card.p-6, .card.p-10 { padding:1rem !important; }
-            #notif-panel { width:calc(100vw - 2rem) !important; max-width:calc(100vw - 2rem) !important; }
+            #notif-panel {
+                position:fixed !important;
+                left:50% !important;
+                right:auto !important;
+                top:50% !important;
+                bottom:auto !important;
+                transform:translate(-50%,-50%);
+                width:calc(100vw - 2rem) !important;
+                max-width:420px !important;
+                max-height:80vh !important;
+                border-radius:8px !important;
+                z-index:120 !important;
+            }
+            #notif-list { max-height:calc(80vh - 58px) !important; }
             #admin-chart { overflow-x:auto; }
             #admin-chart > .flex { min-width:520px; }
             #admin-stats > * { min-width:0; }
