@@ -1509,7 +1509,7 @@
                                 <select id="co-country" required class="sm:col-span-2 border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea"><option value="">Select your country</option></select>
                                 <input type="hidden" id="co-email">
                                 <input type="text" id="co-address" required placeholder="Address" class="sm:col-span-2 border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea">
-                                <input type="text" id="co-city" required placeholder="City" class="border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea">
+                                <input type="text" id="co-city" placeholder="City" class="border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea">
                                 <input type="text" id="co-phone" required placeholder="Phone" class="border border-gray-300 py-3 px-4 rounded focus:outline-none focus:border-brand-sea">
                             </div>
                         </div>
@@ -2677,7 +2677,7 @@
             const method = checked ? checked.value : 'paystack';
             if (!cart.length) { showAppAlert('Your cart is empty.'); return; }
             const fieldVal = id => (document.getElementById(id)?.value || '').trim();
-            const requiredFields = [['co-first', 'first name'], ['co-last', 'last name'], ['co-country', 'country'], ['co-address', 'delivery address'], ['co-city', 'city'], ['co-phone', 'phone number']];
+            const requiredFields = [['co-first', 'first name'], ['co-last', 'last name'], ['co-country', 'country'], ['co-address', 'delivery address'], ['co-phone', 'phone number']];
             for (const [id, label] of requiredFields) {
                 if (!fieldVal(id)) { showAppAlert('Please fill in your ' + label + ' before placing the order.'); document.getElementById(id)?.focus(); return; }
             }
@@ -2701,7 +2701,7 @@
                 name: (val('co-first') + ' ' + val('co-last')).trim() || (account ? account.name : 'Valued Customer'),
                 email: checkoutEmailValue(),
                 phone: val('co-phone'),
-                address: (val('co-address') + ', ' + val('co-city')).replace(/^, /, '')
+                address: [val('co-address'), val('co-city')].filter(Boolean).join(', ')
             };
             const snapshot = cart.map(i => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity, image: i.image, symbol: i.symbol, color: i.color, size: i.size, kidAge: i.kidAge || '', kidHeight: i.kidHeight || '', kidSex: i.kidSex || '' }));
             const pending = { method, total, orderId, fee: totals.fee, deliveryFee: totals.deliveryFee, fulfillment, customer, snapshot, guest: !account };
@@ -2732,7 +2732,7 @@
                 name: (val('co-first') + ' ' + val('co-last')).trim() || (account ? account.name : 'Valued Customer'),
                 email: checkoutEmailValue(),
                 phone: val('co-phone'),
-                address: (val('co-address') + ', ' + val('co-city')).replace(/^, /, '')
+                address: [val('co-address'), val('co-city')].filter(Boolean).join(', ')
             };
             const snapshot = pending ? pending.snapshot : cart.map(i => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity, image: i.image, symbol: i.symbol, color: i.color, size: i.size, kidAge: i.kidAge || '', kidHeight: i.kidHeight || '', kidSex: i.kidSex || '' }));
             const order = { id: orderId, date: new Date().toLocaleString(), method, total, fee, fulfillment: pending ? pending.fulfillment : fulfillment, deliveryFee: pending ? (pending.deliveryFee || 0) : (fulfillment === 'delivery' ? DELIVERY_FEE : 0), items: snapshot, customer, guest: pending ? pending.guest : !account };
